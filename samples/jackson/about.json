@@ -1,0 +1,21 @@
+{
+  "place": 5,
+  "name": "Jackson",
+  "voice": "am_michael",
+  "effect": "gold",
+  "colour": "#4fa9ff",
+  "line": "A desert guide who reads the sky. Unhurried, plain and friendly, step by step.",
+  "film": {
+    "file": "avatar-jackson.zip",
+    "bytes": 43703518,
+    "sha256": "f08dca5d5a6446c1628975121b9c01c970534572b15c1d50823655fc4748a379",
+    "frames": 132,
+    "unpacked": 579582300
+  },
+  "hd": {
+    "file": "avatar-jackson-hd.zip",
+    "bytes": 44901304,
+    "sha256": "0d5a7ac990061655292b2df5221164b7ef59deb0ce01aee3b800fcc541357a95",
+    "unpacked": 536668366
+  }
+}

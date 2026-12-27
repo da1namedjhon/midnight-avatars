@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="175" height="22" viewBox="0 0 175 22" role="img" aria-label="The avatars need an NVIDIA RTX card with 8 GB or more">
+  <title>The avatars need an NVIDIA RTX card with 8 GB or more</title>
+  <clipPath id="r"><rect width="175" height="22" rx="4"/></clipPath>
+  <g clip-path="url(#r)"><rect width="57" height="22" fill="#484f58"/><rect x="57" width="118" height="22" fill="#2f6fdb"/></g>
+  <g fill="#fff" font-family="Segoe UI,Verdana,DejaVu Sans,sans-serif" font-size="12">
+    <text x="7" y="15" textLength="43" lengthAdjust="spacingAndGlyphs">avatars</text>
+    <text x="64" y="15" textLength="104" lengthAdjust="spacingAndGlyphs" font-weight="600">NVIDIA RTX, 8 GB+</text>
+  </g>
+</svg>

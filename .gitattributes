@@ -1,0 +1,7 @@
+# The same line ends on every PC, so that the scripts for Linux keep running.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.pt binary
+*.jpg binary
+*.mp4 binary
+files/** binary

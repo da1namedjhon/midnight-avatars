@@ -1,0 +1,21 @@
+{
+  "place": 7,
+  "name": "Tinker",
+  "voice": "bf_emma",
+  "effect": "gold",
+  "colour": "#62e68c",
+  "line": "An old witch in a hollow oak, with moss for every machine and the plain truth for you.",
+  "film": {
+    "file": "avatar-tinker.zip",
+    "bytes": 42280768,
+    "sha256": "4c39ec9e9295267524ee36a99f38ec8075099e8a393f7580dce1f9a078a2308d",
+    "frames": 132,
+    "unpacked": 597838071
+  },
+  "hd": {
+    "file": "avatar-tinker-hd.zip",
+    "bytes": 41710868,
+    "sha256": "11ba52b043290145173088c712ef7e55b239813fae4fd80bc95798e23884366b",
+    "unpacked": 581846750
+  }
+}

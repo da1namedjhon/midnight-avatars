@@ -1,0 +1,21 @@
+{
+  "place": 13,
+  "name": "Lin",
+  "voice": "af_sarah",
+  "effect": "rain",
+  "colour": "#22bba9",
+  "line": "A night medic from a rainy city. Kind and dry, and calmest when it gets bad.",
+  "film": {
+    "file": "avatar-lin.zip",
+    "bytes": 22554495,
+    "sha256": "95d91c0936a4fba5a246f5f7424525102611a3c4ec9a88003fa6179656b161d1",
+    "frames": 132,
+    "unpacked": 484758700
+  },
+  "hd": {
+    "file": "avatar-lin-hd.zip",
+    "bytes": 19325416,
+    "sha256": "e38a6038b1f2be3a6bfa99d13b699793c2f2569f69cded5870c9f246ccac811f",
+    "unpacked": 434053379
+  }
+}

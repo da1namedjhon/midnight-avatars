@@ -1,0 +1,99 @@
+/* The places of a talk with one, two or three avatars (VoiceFacePlaces.tsx), above the pictures to choose from.
+   The marked one is the place that the next press on a picture fills. */
+.places { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.places[data-three] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* One alone has the whole width: who it is on the left, and its model beside that. */
+.places[data-one] { grid-template-columns: minmax(0, 1fr); }
+.places[data-opened] { animation: open 200ms ease-out; }
+@keyframes open {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--voice-border-l2);
+  border-radius: 10px;
+  transition: border-color 160ms ease-out, background-color 160ms ease-out;
+}
+.place[data-marked] {
+  border-color: var(--voice-brand-primary);
+  background: color-mix(in srgb, var(--voice-brand-primary) 9%, transparent);
+}
+
+.mark {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--voice-label-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* It is nothing to press where there is only one. */
+div.mark { cursor: default; }
+.mark:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+
+.picture {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--voice-button-tool-bar-fill);
+  color: var(--voice-label-secondary);
+  font-size: 20px;
+  font-weight: 600;
+}
+.picture > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.place[data-empty] .picture { box-sizing: border-box; border: 1.5px dashed var(--voice-label-tertiary); background: none; }
+
+.who { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+/* Two lines at most, which a name of 20 characters fits in. */
+.name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.place[data-empty] .name { color: var(--voice-label-secondary); font-weight: 400; }
+/* The number of a place that is not marked is quieter. */
+.place:not([data-marked]) .number { background: var(--voice-button-tool-bar-hover); color: var(--voice-label-primary); }
+
+.menu { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 6px; color: var(--voice-label-secondary); font-size: 11.5px; }
+.menu > select { width: 100%; padding-inline: 6px 2px; }
+
+.places[data-one] .place { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; gap: 6px 12px; }
+.places[data-one] .mark { grid-row: 1 / span 2; }
+
+/* Three are narrow: the name stands under the picture and its number, over the whole width, and each list under its own name. */
+.places[data-three] .mark { grid-template-columns: 44px minmax(0, 1fr); gap: 7px; }
+.places[data-three] .picture { width: 44px; height: 44px; }
+.places[data-three] .who { display: contents; }
+.places[data-three] .number { justify-self: start; }
+.places[data-three] .name { grid-column: 1 / -1; }
+.places[data-three] .menu { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.places[data-three] .menu > select { text-overflow: ellipsis; }
+
+/* A narrow window. */
+@media (max-width: 350px) {
+  .place { padding: 6px 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .places[data-opened] { animation: none; }
+  .place { transition: none; }
+}

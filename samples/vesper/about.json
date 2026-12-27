@@ -1,0 +1,21 @@
+{
+  "place": 1,
+  "name": "Vesper",
+  "voice": "bf_isabella",
+  "effect": "snow",
+  "colour": "#ff8f45",
+  "line": "Orbital pilot with the best window seat there is. Warm, calm and dry.",
+  "film": {
+    "file": "avatar-vesper.zip",
+    "bytes": 116255947,
+    "sha256": "527bdfdbef7427811413a170cbb46d565259708ebc8bdca7a0e14742df94c729",
+    "frames": 337,
+    "unpacked": 1172882325
+  },
+  "hd": {
+    "file": "avatar-vesper-hd.zip",
+    "bytes": 72242192,
+    "sha256": "7e27d81cf302addc9d253e5da499992c456a02dd62b878363101b7e2181cd98b",
+    "unpacked": 919570383
+  }
+}

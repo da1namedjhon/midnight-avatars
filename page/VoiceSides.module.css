@@ -1,0 +1,49 @@
+/* A choice between a few sides (VoiceSides.tsx), in a row of the voice settings (.cc-voice-row in
+   voice-page.css), as quiet as a list in its place. */
+.sides {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--voice-border-l2);
+  border-radius: 8px;
+}
+.side {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 24px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--voice-label-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+.side:hover { color: var(--voice-label-primary); }
+.side:has(input:checked) {
+  border-color: var(--voice-border-l3);
+  background: var(--voice-button-tool-bar-hover);
+  color: var(--voice-label-primary);
+}
+.side:has(input:focus-visible) { outline: 2px solid var(--voice-brand-primary); outline-offset: 1px; }
+/* It takes the press and the keys; the label draws it. */
+.side > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+/* One that cannot be chosen, as the other controls show that. */
+.side:has(input:disabled) { opacity: .45; }
+.side:has(input:disabled),
+.side > input:disabled { cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .side { transition: none; }
+}

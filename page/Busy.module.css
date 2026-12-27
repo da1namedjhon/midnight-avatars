@@ -1,0 +1,8 @@
+/* A ring that turns for as long as something is under way. It takes the size and the colour of the words beside it. */
+.busy { display: inline-block; flex: 0 0 auto; box-sizing: border-box; width: .85em; height: .85em; margin-right: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -.08em; animation: turn .9s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+/* Whoever wants no movement sees it fade slowly instead, which still tells it from a mark that stands still. */
+@media (prefers-reduced-motion: reduce) {
+  .busy { animation: fade 2.4s ease-in-out infinite; }
+  @keyframes fade { 50% { opacity: .35; } }
+}

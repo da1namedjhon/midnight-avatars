@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 780" width="960" height="780" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">Architecture</title><desc id="d">A browser page talks to a local server on your PC. The server connects the voice, the avatar engine and your own Claude Code. Only Claude itself is outside your PC.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#818b98"/></marker></defs>
+<rect x="12" y="12" width="936" height="628" rx="18" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.5" />
+<text x="40" y="48" font-size="16" font-weight="700" fill="#59636e" text-anchor="start">YOUR PC</text>
+<rect x="40" y="68" width="880" height="92" rx="12" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5" />
+<text x="480" y="106" font-size="25" font-weight="700" fill="#1f2328" text-anchor="middle">Browser page</text>
+<text x="480" y="138" font-size="19" font-weight="400" fill="#59636e" text-anchor="middle">microphone, sound, one to three avatars</text>
+<line x1="480" y1="166" x2="480" y2="204" stroke="#818b98" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="40" y="210" width="880" height="66" rx="12" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5" />
+<text x="480" y="251" font-size="25" font-weight="700" fill="#1f2328" text-anchor="middle">Local server</text>
+<line x1="180" y1="282" x2="180" y2="346" stroke="#818b98" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="194" y="320" font-size="16" font-weight="400" fill="#59636e" text-anchor="start">sound and text</text>
+<rect x="40" y="352" width="280" height="264" rx="12" fill="#e6f7f4" stroke="#0a7a6f" stroke-width="1.5" />
+<text x="180" y="390" font-size="23" font-weight="700" fill="#0a7a6f" text-anchor="middle">Voice</text>
+<rect x="56" y="408" width="248" height="84" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5" />
+<text x="180" y="444" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">Whisper</text>
+<text x="180" y="472" font-size="17" font-weight="400" fill="#59636e" text-anchor="middle">speech to text, optional</text>
+<rect x="56" y="506" width="248" height="84" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5" />
+<text x="180" y="542" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">Kokoro</text>
+<text x="180" y="570" font-size="17" font-weight="400" fill="#59636e" text-anchor="middle">text to speech</text>
+<line x1="380" y1="282" x2="380" y2="346" stroke="#818b98" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="394" y="320" font-size="16" font-weight="400" fill="#59636e" text-anchor="start">sound in, 25 frames/s out</text>
+<rect x="340" y="352" width="280" height="264" rx="12" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5" />
+<text x="480" y="390" font-size="23" font-weight="700" fill="#bc4c00" text-anchor="middle">Avatar engine</text>
+<rect x="356" y="408" width="248" height="84" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5" />
+<text x="480" y="444" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">Ditto</text>
+<text x="480" y="472" font-size="17" font-weight="400" fill="#59636e" text-anchor="middle">moves the face, live</text>
+<rect x="356" y="506" width="248" height="84" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5" />
+<text x="480" y="542" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">NVIDIA TensorRT</text>
+<text x="480" y="570" font-size="17" font-weight="400" fill="#59636e" text-anchor="middle">makes it fast enough</text>
+<line x1="780" y1="282" x2="780" y2="346" stroke="#818b98" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="794" y="320" font-size="16" font-weight="400" fill="#59636e" text-anchor="start">text</text>
+<rect x="640" y="352" width="280" height="264" rx="12" fill="#fbefff" stroke="#8250df" stroke-width="1.5" />
+<text x="780" y="390" font-size="23" font-weight="700" fill="#8250df" text-anchor="middle">Your Claude Code</text>
+<rect x="656" y="408" width="248" height="84" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5" />
+<text x="780" y="444" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">Front voice</text>
+<text x="780" y="472" font-size="17" font-weight="400" fill="#59636e" text-anchor="middle">answers at once</text>
+<rect x="656" y="506" width="248" height="84" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.5" />
+<text x="780" y="542" font-size="21" font-weight="600" fill="#1f2328" text-anchor="middle">Background worker</text>
+<text x="780" y="570" font-size="17" font-weight="400" fill="#59636e" text-anchor="middle">works in your folder</text>
+<line x1="780" y1="622" x2="780" y2="692" stroke="#818b98" stroke-width="2.2" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="796" y="672" font-size="16" font-weight="400" fill="#59636e" text-anchor="start">the talk, the task</text>
+<rect x="640" y="698" width="280" height="64" rx="32" fill="#fbefff" stroke="#8250df" stroke-width="1.5" />
+<text x="780" y="738" font-size="22" font-weight="700" fill="#1f2328" text-anchor="middle">Claude, at Anthropic</text>
+<text x="40" y="736" font-size="18" font-weight="400" fill="#59636e" text-anchor="start">Everything inside the frame runs on your PC.</text>
+</svg>

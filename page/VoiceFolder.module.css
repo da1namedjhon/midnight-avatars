@@ -1,0 +1,44 @@
+/* The question for the folder that Claude Code works in, under the title row, where a message would be (VoiceFolder.tsx). */
+.folder {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 720px;
+  padding: 14px 16px;
+  border: 1px solid var(--voice-border-l2);
+  border-top-color: var(--voice-border-edge);
+  border-radius: 12px;
+  background: var(--voice-bg-base);
+}
+.ask { font-size: 15px; font-weight: 600; }
+.help { margin: 0; color: var(--voice-label-secondary); font-size: 12.5px; }
+
+.help:empty { display: none; }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.path {
+  flex: 1 1 280px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--voice-border-l3);
+  border-radius: 8px;
+  background: var(--voice-bg-layer-1);
+  color: inherit;
+  font: 13px/1.4 ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+.path::placeholder { color: var(--voice-label-tertiary); }
+.path:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 1px; }
+.path[aria-invalid='true'] { border-color: var(--voice-state-error-primary); }
+.row > :global(.cc-action):disabled { opacity: .5; cursor: default; }
+
+.trust { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; cursor: pointer; }
+/* Here and not on the label, which has the larger text of its step in the setup. */
+.trust > span { font-size: 13.5px; line-height: 1.45; }
+.trust > input { flex: none; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--voice-brand-primary); }
+.trust > input:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+
+/* Always there, or a reader would not hear what is put into it. */
+.problem { margin: 0; color: var(--voice-state-error-primary); font-size: 12.5px; }
+.problem:empty { display: none; }

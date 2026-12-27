@@ -1,0 +1,34 @@
+# Packages and build output
+node_modules/
+dist/
+build/
+lib/
+*.tsbuildinfo
+*.exe
+
+# Caches
+.cache/
+.vite/
+coverage/
+__pycache__/
+*.pyc
+
+# Models and engines that are fetched or made on the PC. avatar-engine/weights/ is not one of them: it belongs to the app.
+models/
+engines/
+*.onnx
+*.pth
+*.gguf
+*.safetensors
+ggml-*.bin
+
+# What the app keeps for its user
+.midnight-avatars/
+data/
+logs/
+*.log
+
+# Keys and settings of one PC
+.env
+.env.*
+*.local.json

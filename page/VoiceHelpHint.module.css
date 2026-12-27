@@ -1,0 +1,59 @@
+/* An explanation behind a question mark in the voice settings (VoiceHelpHint.tsx). The mark stands
+   right behind the words of a checkbox or a heading. */
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+.help > :first-child { flex: 0 1 auto; max-width: calc(100% - 26px); }
+
+/* With a row of the dropdown (.cc-voice-row in voice-page.css) it stands at the end of the column with
+   the names, over the row, so that the controls of all rows stay below one another. */
+.help:has(> :global(.cc-voice-row)) { display: grid; grid-template-columns: minmax(0, 1fr); }
+.help > :global(.cc-voice-row) { grid-area: 1 / 1; max-width: none; }
+.help > :global(.cc-voice-row) > :global(.cc-voice-label) { padding-right: 20px; }
+.help > :global(.cc-voice-row) + .ask {
+  grid-area: 1 / 1;
+  align-self: center;
+  margin-left: calc(max(90px, 36%) - 24px);
+}
+
+.ask {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--voice-label-tertiary);
+  border-radius: 50%;
+  color: var(--voice-label-secondary);
+  font-size: 10px;
+  line-height: 1;
+}
+.ask:hover .mark,
+.ask[aria-expanded='true'] .mark { border-color: currentcolor; color: var(--voice-label-primary); }
+.ask:focus-visible { outline: none; }
+.ask:focus-visible .mark { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+
+.text {
+  flex: 1 0 100%;
+  grid-column: 1;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--voice-button-tool-bar-fill);
+}

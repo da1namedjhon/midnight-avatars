@@ -1,0 +1,21 @@
+{
+  "place": 6,
+  "name": "Vargan",
+  "voice": "bm_lewis",
+  "effect": "embers",
+  "colour": "#c8986a",
+  "line": "A smith with a little dragon in him. Gruff and exact, in very short sentences.",
+  "film": {
+    "file": "avatar-vargan.zip",
+    "bytes": 19916005,
+    "sha256": "98fcfba71a9402f9c1beaf955b650a5604d2328e15c62725223735a2063b7f19",
+    "frames": 132,
+    "unpacked": 563333131
+  },
+  "hd": {
+    "file": "avatar-vargan-hd.zip",
+    "bytes": 18826911,
+    "sha256": "e0acd7e3afffeedb847c8f71b8ef9600af9fd76720cf374477878305ab677cb5",
+    "unpacked": 562100638
+  }
+}

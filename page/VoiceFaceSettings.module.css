@@ -1,0 +1,186 @@
+/* The group Avatar of the voice settings: the pictures to choose from (VoiceFacePicker.tsx), what is
+   set for each avatar (VoiceFaceEdit.tsx, VoiceFaceMoods.tsx), and adding one (VoiceFaceSettings.tsx).
+   Its rows, headings and hints are the dropdown's own (.cc-voice-* in voice-page.css). The places of a
+   talk with two or three avatars have a sheet of their own (VoiceFacePlaces.module.css). */
+
+/* Five beside one another in the dropdown. */
+.faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  gap: 10px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.face { position: relative; min-width: 0; container-type: inline-size; text-align: center; }
+
+/* The picture with the name under it is one button. */
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--voice-label-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid var(--voice-border-l2);
+  border-radius: 10px;
+  transition: border-color 160ms ease-out;
+}
+
+.picture > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* In place of a picture that is not loaded. */
+.initial { color: var(--name, currentcolor); font-size: 20px; font-weight: 600; }
+
+/* Two lines at most, which a name of 20 characters fits in. */
+.name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pick:hover:enabled { color: var(--voice-label-primary); }
+.pick:hover:enabled > .picture { border-color: var(--voice-label-tertiary); }
+.pick[aria-pressed='true'] { color: var(--voice-label-primary); font-weight: 600; }
+.pick[aria-pressed='true'] > .picture,
+.pick[aria-pressed='true']:hover > .picture { border-color: var(--voice-brand-primary); }
+.pick:focus-visible { outline: none; }
+.pick:focus-visible > .picture { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+
+/* In the lower corner of the picture, where no face is. The picture is as high as it is wide. */
+.tag {
+  position: absolute;
+  top: calc(100cqw - 19px);
+  right: 4px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--voice-bg-base);
+  color: var(--voice-label-primary);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: .4px;
+  pointer-events: none;
+}
+
+/* Which place a chosen avatar has, in the upper corner of its picture; HD is in the lower one. */
+.number {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--voice-brand-primary);
+  color: var(--voice-label-primary-foreground);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.face .number { position: absolute; top: 4px; left: 4px; pointer-events: none; }
+
+/* The avatars one below the other, each folded away. */
+.edit { margin: 0; padding: 0; list-style: none; }
+
+.about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.about > * { max-width: 100%; }
+.about :global(.cc-voice-notice), .about > details { align-self: stretch; }
+.about :global(.cc-action) { padding: 4px 10px; font-size: 12px; text-align: start; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* The two ways to full screen, beside their name. */
+.full > .choices { grid-column: 2 / -1; }
+.full :global(.cc-action) { padding: 4px 10px; font-size: 12px; }
+
+.moods { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 0; padding: 0 0 0 17px; list-style: none; }
+.moods li { display: flex; align-items: center; gap: 14px; }
+.moods span { min-width: 72px; }
+
+.hd { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; align-self: stretch; }
+.hd > .choices { align-items: center; gap: 6px 14px; }
+
+/* The way to the avatars that come with the app, apart from adding one of the user's own. */
+.sample {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--voice-border-l2);
+}
+
+/* At the end of what belongs to an avatar, and apart from it. */
+.end {
+  align-self: stretch;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--voice-border-l2);
+}
+
+.remove {
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--voice-label-secondary);
+  font: inherit;
+  font-size: 11.5px;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.remove:hover:enabled { color: var(--voice-label-primary); }
+.remove[data-sure],
+.remove[data-sure]:hover:enabled { color: var(--voice-state-error-primary); }
+.pick:disabled,
+.remove:disabled { opacity: .45; cursor: default; }
+
+.file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--voice-brand-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picture { transition: none; }
+}

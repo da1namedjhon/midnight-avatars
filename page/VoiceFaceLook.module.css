@@ -1,0 +1,26 @@
+/* The name, the voice, the effect and the persona of each face (VoiceFaceLook.tsx): the rows of the
+   dropdown (voice-page.css), with a narrow first column, so that there is room for the texts. */
+:global(.cc-voice-row).row {
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  align-self: stretch;
+}
+
+/* As the box for typing to the voice (.cc-live-say-box). */
+.text {
+  grid-column: 2 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 9px;
+  border: 1px solid var(--voice-border-l2);
+  border-radius: 8px;
+  background: var(--voice-bg-base);
+  color: var(--voice-label-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+}
+textarea.text { resize: vertical; }
+.text::placeholder { color: var(--voice-label-secondary); opacity: 1; }
+.text:focus { outline: none; border-color: var(--voice-brand-primary); }
+.text:disabled { opacity: .6; }

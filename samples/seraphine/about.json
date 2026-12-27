@@ -1,0 +1,21 @@
+{
+  "place": 3,
+  "name": "Seraphine",
+  "voice": "bf_alice",
+  "effect": "embers",
+  "colour": "#ff5cab",
+  "line": "A dragon who took human shape. Says little, misses nothing, and is faintly amused.",
+  "film": {
+    "file": "avatar-seraphine.zip",
+    "bytes": 23916436,
+    "sha256": "a01b635db9f95e9b78989851e5fba1faaf86b0aaf4a64543210b9f0acae08a0c",
+    "frames": 132,
+    "unpacked": 410119062
+  },
+  "hd": {
+    "file": "avatar-seraphine-hd.zip",
+    "bytes": 19595955,
+    "sha256": "826f7fda4539d355c318788fa09f510eb865faa5ac760e5b2c88b8b9f4ac3879",
+    "unpacked": 341830377
+  }
+}

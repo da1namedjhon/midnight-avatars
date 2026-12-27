@@ -1,0 +1,5 @@
+/* What lies under the page: seen for a moment while it loads, and when the window is pulled past its end. */
+html, body {
+  margin: 0;
+  background: #0b0b0c;
+}

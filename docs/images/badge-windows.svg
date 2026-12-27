@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="111" height="22" viewBox="0 0 111 22" role="img" aria-label="Windows 10 and 11">
+  <title>Windows 10 and 11</title>
+  <clipPath id="r"><rect width="111" height="22" rx="4"/></clipPath>
+  <g clip-path="url(#r)"><rect width="60" height="22" fill="#484f58"/><rect x="60" width="51" height="22" fill="#2f6fdb"/></g>
+  <g fill="#fff" font-family="Segoe UI,Verdana,DejaVu Sans,sans-serif" font-size="12">
+    <text x="7" y="15" textLength="46" lengthAdjust="spacingAndGlyphs">Windows</text>
+    <text x="67" y="15" textLength="37" lengthAdjust="spacingAndGlyphs" font-weight="600">10 | 11</text>
+  </g>
+</svg>

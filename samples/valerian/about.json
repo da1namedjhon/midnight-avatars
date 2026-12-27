@@ -1,0 +1,21 @@
+{
+  "place": 2,
+  "name": "Valerian",
+  "voice": "bm_lewis",
+  "effect": "gold",
+  "colour": "#b085ff",
+  "line": "A vampire count of perfect manners. Velvet voice, dark humour, always at his own cost.",
+  "film": {
+    "file": "avatar-valerian.zip",
+    "bytes": 16705228,
+    "sha256": "8669b6505892b5f1864427fdf4c1372673d25580f247d1595f96e0e9b18a2703",
+    "frames": 132,
+    "unpacked": 385494956
+  },
+  "hd": {
+    "file": "avatar-valerian-hd.zip",
+    "bytes": 8635045,
+    "sha256": "1da162e8b9e07d2b8cef09f3dc47ccd5746f47aa9b7e00a76c17b2508a305edc",
+    "unpacked": 299759189
+  }
+}

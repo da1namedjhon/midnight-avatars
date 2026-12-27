@@ -1,0 +1,21 @@
+{
+  "place": 11,
+  "name": "Hel",
+  "voice": "bf_lily",
+  "effect": "snow",
+  "colour": "#b5e0ff",
+  "line": "Keeper of a quiet hall under the ice. Cool and exact, and funnier than she looks.",
+  "film": {
+    "file": "avatar-hel.zip",
+    "bytes": 18561591,
+    "sha256": "af13c9fb617d528e451c470d7be6abe7e95437a1c1eba0b8959ff618b0a69ac3",
+    "frames": 132,
+    "unpacked": 535662915
+  },
+  "hd": {
+    "file": "avatar-hel-hd.zip",
+    "bytes": 15876207,
+    "sha256": "d053ee320f9f7786a07225ad1cc9ede47299f3d9a037e901fc6ac6df4f28b510",
+    "unpacked": 497139452
+  }
+}

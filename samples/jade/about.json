@@ -1,0 +1,21 @@
+{
+  "place": 4,
+  "name": "Jade",
+  "voice": "af_bella",
+  "effect": "gold",
+  "colour": "#c0de24",
+  "line": "Queen of a forest without roads. A low voice, a straight face, and praise that counts.",
+  "film": {
+    "file": "avatar-jade.zip",
+    "bytes": 31594961,
+    "sha256": "ea9f2f5f86b6819dc9ba3b23d3b6f724349e8dddd9595acb283c7621d7638358",
+    "frames": 132,
+    "unpacked": 469601108
+  },
+  "hd": {
+    "file": "avatar-jade-hd.zip",
+    "bytes": 31962263,
+    "sha256": "fae202dce4ba96077624d2d85021c71d56292b840857667f603f37dba7fac592",
+    "unpacked": 436606398
+  }
+}

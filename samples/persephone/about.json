@@ -1,0 +1,21 @@
+{
+  "place": 12,
+  "name": "Persephone",
+  "voice": "af_heart",
+  "effect": "gold",
+  "colour": "#ffb8df",
+  "line": "Gardener of two gardens, one in the sun and one below. Gentle, with a dark wink.",
+  "film": {
+    "file": "avatar-persephone.zip",
+    "bytes": 37049354,
+    "sha256": "9ddafaf16c131b8c94475112d188c4efbed95eef596abcf5c354d0d924f964d2",
+    "frames": 132,
+    "unpacked": 614699026
+  },
+  "hd": {
+    "file": "avatar-persephone-hd.zip",
+    "bytes": 33649052,
+    "sha256": "b677f825867508ece8777ee2c957a9cf3cbf3331dc506976b5e2feabfa2a4179",
+    "unpacked": 606833629
+  }
+}

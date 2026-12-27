@@ -1,0 +1,21 @@
+{
+  "place": 10,
+  "name": "Morrow",
+  "voice": "bm_george",
+  "effect": "",
+  "colour": "#a9b7c0",
+  "line": "An old captain with one white eye and a new tale about it each time. Blunt and kind.",
+  "film": {
+    "file": "avatar-morrow.zip",
+    "bytes": 27039972,
+    "sha256": "8a216076d01fed5b77cc721d1e8228eafe3fe2fcf5f8570d0b667261ab89215b",
+    "frames": 132,
+    "unpacked": 490002878
+  },
+  "hd": {
+    "file": "avatar-morrow-hd.zip",
+    "bytes": 26671070,
+    "sha256": "17d922dee5f48ea639c713f7359638d52da40f9ccbe99f10c57132e96d5cdb6e",
+    "unpacked": 476330457
+  }
+}

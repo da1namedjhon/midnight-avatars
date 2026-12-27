@@ -1,0 +1,67 @@
+/* A part of the voice settings that is folded away (VoiceFold.tsx). */
+.fold { min-width: 0; }
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 28px;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--voice-label-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.head:hover,
+.head[aria-expanded='true'] { color: var(--voice-label-primary); }
+.head:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+
+.arrow {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 160ms ease-out;
+}
+.head[aria-expanded='true'] > .arrow { transform: rotate(90deg); }
+
+.title { flex: 1 1 auto; min-width: 0; }
+.note {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--voice-label-secondary);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note[data-tone='wrong'] { color: var(--voice-state-warning-primary); }
+
+/* It appears with a short movement each time it is opened. */
+.inside {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0 4px 17px;
+  animation: unfold 180ms ease-out;
+}
+.inside[hidden] { display: none; }
+
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow { transition: none; }
+  .inside { animation: none; }
+}

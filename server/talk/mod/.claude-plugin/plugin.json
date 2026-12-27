@@ -1,0 +1,6 @@
+{
+  "name": "voice-bridge",
+  "version": "1.0.0",
+  "description": "Tells the voice agent what this session does, and hands it the user's spoken tasks and answers",
+  "author": { "name": "midnight-avatars" }
+}

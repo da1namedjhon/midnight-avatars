@@ -1,0 +1,762 @@
+/* The talking face (VoiceFace.tsx).
+   In the column of a phone it is at the top, as wide as that. In the chat of the PC it has another
+   place, of which everything is in one part below (`data-desk`). */
+.place { position: relative; }
+
+/* The state and what goes with it where there is no box. */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 10px 12px 2px 14px;
+}
+
+.box {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--voice-bg-base);
+}
+
+/* What the face is looked at in: the box, or in full screen the room between the state
+   and the captions. */
+.sight { position: absolute; inset: 0; }
+
+/* The picture and the canvas over it are cut to the box in the same way. A low box keeps
+   the lower part, where the mouth is. */
+.holder,
+.picture,
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 90%;
+}
+
+/* What drifts over the face (VoiceFaceEffects.tsx): cut to the box as the picture is, and
+   under everything there is to read or to press. */
+.drift {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Darker under the state, and into the column under the mouth, where the sentence is. */
+.box:not([data-full], [data-desk]) > .sight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--voice-bg-base) 55%, transparent), transparent 24%),
+    linear-gradient(0deg, var(--voice-bg-base), color-mix(in srgb, var(--voice-bg-base) 84%, transparent) 14%, transparent 46%);
+  pointer-events: none;
+}
+
+.show,
+.corner button {
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--voice-bg-base) 74%, transparent);
+  color: var(--voice-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.show {
+  flex: 0 0 auto;
+  margin-left: auto;
+  border-color: var(--voice-border-l2);
+}
+
+.show:hover,
+.corner button:hover { background: var(--voice-bg-layer-2); }
+
+.show:focus-visible,
+.corner button:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 1px; }
+
+/* At the left of the box the state, at the right what hides the face. */
+.status {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 118px);
+}
+
+.status > :global(.cc-live-now),
+.status > :global(.cc-live-hush) {
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--voice-bg-base) 74%, transparent);
+}
+
+.corner {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+/* The two ways to full screen come with the pointer or the keyboard, and are always there
+   for a finger. They are in the settings as well. */
+.corner .way { opacity: 0; transition: opacity 0.12s ease-in-out; }
+
+.box:hover .way,
+.box:focus-within .way { opacity: 1; }
+
+@media (hover: none) {
+  .corner .way { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .corner .way { transition: none; }
+}
+
+/* Under the mouth: what there is to say about the face, and the sentence being spoken. */
+.under {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  box-sizing: border-box;
+  max-height: calc(100% - 50px);
+  padding: 0 14px 6px;
+}
+
+.caption {
+  flex: 0 1 auto;
+  max-height: calc(3 * 1.32em);
+  min-height: 0;
+  margin: 0;
+  padding: 0 2px;
+  overflow-y: auto;
+  color: var(--voice-label-primary);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.32;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.caption[data-long] { max-height: calc(4 * 1.32em); font-size: 15px; }
+
+.note {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 0;
+  padding: 7px 10px;
+  overflow-y: auto;
+  border: 1px solid var(--voice-border-l2);
+  border-radius: 10px;
+  background: var(--voice-bg-base);
+  color: var(--voice-label-secondary);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.note :global(.cc-action) { padding: 3px 10px; border-color: var(--voice-border-l2); font-size: 12.5px; }
+
+@media (max-height: 760px) {
+  .status { top: 8px; left: 8px; gap: 4px; max-width: calc(100% - 92px); }
+  .status > :global(.cc-live-now) { padding-inline: 9px; }
+  .status > :global(.cc-live-hush), .corner button { padding-inline: 9px; font-size: 12.5px; }
+  .corner { top: 8px; right: 8px; }
+  .under { padding: 0 10px 4px; }
+  .caption { font-size: 15px; }
+  .caption[data-long] { max-height: calc(4 * 1.32em); font-size: 13px; }
+}
+
+/* Full screen: the same box over the whole page, or by the
+   browser over the whole desktop, which needs nothing else here. Its place in the page stays
+   empty. Everything around the face has a height that does not
+   depend on what is in it, because the face is drawn anew for every size it is given. */
+.box[data-full] {
+  --edge: 16px;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  height: auto;
+  padding:
+    calc(12px + env(safe-area-inset-top))
+    calc(var(--edge) + env(safe-area-inset-right))
+    calc(12px + env(safe-area-inset-bottom))
+    calc(var(--edge) + env(safe-area-inset-left));
+  /* Nor can it be scrolled from within, as by a control in the settings that is brought into view. */
+  overflow: clip;
+  border: 0;
+  border-radius: 0;
+}
+
+.box[data-full]:focus { outline: none; }
+
+.box[data-full] .sight {
+  position: relative;
+  inset: auto;
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+}
+
+/* The name is in the line above, between the state and what Claude Code is (VoiceFaceFull.module.css). */
+.box[data-full] .title {
+  --size: 42px;
+
+  position: absolute;
+  right: 33%;
+  bottom: calc(100% + 10px);
+  left: 33%;
+  height: 54px;
+  padding: 0;
+  pointer-events: none;
+}
+
+/* As large as fits with nothing of it cut off, in the middle. `--over` is what the name takes of the room. */
+.box[data-full] :is(.holder, .drift) {
+  top: var(--over, 0px);
+  margin: auto;
+  width: min(100cqw, (100cqh - var(--over, 0px)) * var(--ratio));
+  height: min(100cqh - var(--over, 0px), 100cqw / var(--ratio));
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+/* Nothing is cut off there. */
+.box[data-full] :is(.holder, .picture, .canvas) { object-position: 50% 50%; }
+
+/* No wider than the face where there is something beside it. */
+.box[data-full] .note {
+  position: absolute;
+  inset: auto 12px 12px;
+  align-items: center;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: max(200px, min(420px, 100cqh * var(--ratio, 1) - 8px));
+  margin-inline: auto;
+  padding: 12px 16px;
+  border: 1px solid var(--voice-border-l1);
+  border-radius: 12px;
+  font-size: 14px;
+  text-align: center;
+  opacity: 1;
+}
+
+/* In the middle where there is no face it could cover; above what is asked where that is over the face. */
+.box[data-full] .sight:not(:has(.holder)) > .note { top: auto; bottom: 50%; transform: translateY(50%); }
+
+@container (max-aspect-ratio: 8 / 5) {
+  .box[data-full] .sight > .note { top: 12px; bottom: auto; transform: none; }
+}
+
+/* Where that line has no room for it, the name is right above the picture. */
+@media (max-width: 1100px) and (min-height: 481px) {
+  .box[data-full] .sight:has(> .title) {
+    --over: 54px;
+    /* Where the picture begins. */
+    --head: calc(50cqh + var(--over) / 2 - min(100cqh - var(--over), 100cqw / var(--ratio, 1)) / 2);
+  }
+
+  .box[data-full] .title { --size: 34px; right: 0; bottom: calc(100% - var(--head)); left: 0; }
+  .box[data-full] .sight:has(.holder):has(> .title) > .note { top: calc(var(--head) + 12px); bottom: auto; transform: none; }
+}
+
+@media (max-height: 480px) {
+  .box[data-full] .title { --size: 24px; --beside: 8px; right: 34%; left: 34%; height: 34px; gap: 4px; }
+  .box[data-full] .title::before, .box[data-full] .title::after { min-width: 0; }
+}
+
+/* The sides of a face that is not as wide as the screen. It is the still picture, so it is drawn once. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(36px) brightness(0.32);
+  transform: scale(1.12);
+}
+
+/* With several there is one of each, of which that of the large face is seen. */
+.backdrops { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.backdrops > .backdrop { opacity: 0; transition: opacity 420ms ease-in-out; }
+.backdrops > .backdrop[data-on] { opacity: 1; }
+
+/* A face with what drifts over it. With one face the seat is not there for the layout. `data-seat` is the place in the
+   settings, `data-place` the size in full screen. */
+.seat { display: contents; }
+
+/* Several faces next to each other in the box, the first at the left. Their layers are their own: the state and the buttons
+   stay over the glow. */
+.sight[data-several] { isolation: isolate; }
+.sight[data-several] > .seat { position: absolute; display: block; overflow: hidden; }
+.sight[data-several] > .seat > :is(.holder, .drift) { inset: 0; }
+.box:not([data-full], [data-desk]) > .sight[data-several] > [data-seat='1'] { inset: 0 calc(50% + 1px) 0 0; }
+.box:not([data-full], [data-desk]) > .sight[data-several] > [data-seat='2'] { inset: 0 0 0 calc(50% + 1px); }
+.box:not([data-full], [data-desk]) > .sight[data-three] > [data-seat='1'] { inset: 0 calc(200% / 3 + 1px) 0 0; }
+.box:not([data-full], [data-desk]) > .sight[data-three] > [data-seat='2'] { inset: 0 calc(100% / 3 + 1px); }
+.box:not([data-full], [data-desk]) > .sight[data-three] > [data-seat='3'] { inset: 0 0 0 calc(200% / 3 + 1px); }
+/* A third of the box is less than the picture: each is cut out where its face is, which is `--middle` across it. `--all` is how
+   wide the whole picture is there. */
+.box:not([data-full], [data-desk]) > .sight[data-three] > .seat { container-type: size; }
+.box:not([data-full], [data-desk]) > .sight[data-three] > .seat :is(.picture, .canvas) {
+  --all: max(100cqw, 100cqh * var(--ratio, 1));
+
+  object-position: clamp(100cqw - var(--all), 50cqw - var(--middle, 0.5) * var(--all), 0px) 90%;
+}
+
+/* Who talks: a line and a soft glow in the colour of the name, or in that of the text for one without a name. It lies over
+   the seat with the same edges. `--loud` is how loud the voice is, written with every frame. */
+.mark { --name: var(--voice-label-primary); position: absolute; z-index: 1; border-radius: inherit; pointer-events: none; }
+.mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--name), inset 0 0 26px color-mix(in srgb, var(--name) 55%, transparent);
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+.mark[data-talks]::before { opacity: calc(0.62 + 0.38 * min(1, var(--loud, 0))); transition: opacity 80ms linear; }
+/* The one who answers next, while that is being thought about. */
+.mark[data-next]::before { animation: next 1.6s ease-in-out infinite; }
+@keyframes next { 0%, 100% { opacity: 0.16; } 50% { opacity: 0.62; } }
+/* The glow ends where the sentence begins. */
+.box:not([data-full], [data-desk]) > .sight[data-several] > .mark::before { mask-image: linear-gradient(#000 40%, transparent 82%); }
+
+/* Whoever listens steps back a little. */
+.box:not([data-full], [data-desk]) > .sight[data-several] > .seat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--voice-bg-base);
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+.box:not([data-full], [data-desk]) > .sight[data-several]:has(> .mark[data-talks]) > .seat:not([data-talks])::after { opacity: 0.34; }
+
+/* For a finger the buttons are always there, and one below the other they would be over an eye of the last face. */
+@media (hover: none) {
+  .box:not([data-full], [data-desk]):has(> .sight[data-several]) .corner { flex-flow: row wrap; justify-content: flex-end; max-width: calc(50% - 16px); }
+}
+
+/* Next to each other the faces are lit where the sentence begins, and a dark name could not be read there. */
+.box:not([data-full], [data-desk]):has(> .sight[data-several]) .caption {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--voice-bg-base) 58%, transparent);
+  box-shadow: 0 0 12px 9px color-mix(in srgb, var(--voice-bg-base) 58%, transparent);
+}
+
+/* What there is to say about one of several is one line, because the others are there to be looked at. */
+.box .note[data-one] { flex-flow: row wrap; align-items: center; justify-content: center; gap: 4px 10px; padding: 5px 6px 5px 12px; }
+.box:not([data-full], [data-desk]) .note[data-one] { justify-content: space-between; min-height: 30px; }
+
+/* A face there is no picture of here, as in the settings. */
+.initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--voice-bg-layer-2);
+  color: var(--name);
+  font: 700 clamp(28px, 22cqmin, 120px) / 1 'cc-cinzel', Georgia, 'Times New Roman', serif;
+}
+
+/* The chat of the PC (VoiceDesk.tsx): the large picture at the left with the name above and the sentence below, and the others
+   beside it. The component writes the sizes, which are out of `voice-desk-room.ts`: `--large` and `--small` are the sides of
+   the pictures, `--width` is that of all of them, and `--shrunk` what a small one is of a large one. Nothing here may become a
+   container or have a z-index: in full screen the same box covers the page. */
+.place[data-desk] {
+  --head: 50px;
+
+  flex: 1 1 0;
+  align-self: flex-start;
+  width: var(--width);
+  min-height: calc(var(--head) + var(--large));
+}
+/* With the conversation under it there is no height left over, and the sentence has its own. */
+.place[data-desk='stacked'] { --head: 38px; align-self: center; min-height: calc(var(--head) + var(--large) + 58px); }
+.box[data-desk] { overflow: visible; background: none; }
+.box[data-desk] > .sight { inset: var(--head) auto auto 0; width: var(--width); height: var(--large); }
+.box[data-desk] > .sight:not([data-several]) :is(.holder, .drift) { overflow: hidden; border-radius: 14px; }
+.box[data-desk] > .sight > .title {
+  --size: 34px;
+
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: var(--large);
+  height: var(--head);
+}
+.place[data-desk='narrow'] > .box[data-desk] .title { --size: 26px; }
+.place[data-desk='stacked'] > .box[data-desk] .title { --size: 24px; }
+
+/* The state is over the large picture, and so is what there is to say about the faces. */
+.box[data-desk] > .status { top: calc(var(--head) + 12px); max-width: calc(var(--large) - 24px); }
+.box[data-desk] > .status > :global(.cc-live-hush) { border-color: var(--voice-border-l2); }
+.box[data-desk] > .sight > .note {
+  position: absolute;
+  z-index: 3;
+  bottom: 12px;
+  left: 12px;
+  box-sizing: border-box;
+  max-width: calc(var(--large) - 24px);
+}
+
+/* The buttons are over the small ones, in the line of the name, and over the picture where it is the only one or there is no
+   room for them (`data-tight`). */
+.box[data-desk] > .corner { top: 0; right: 0; flex-direction: row; align-items: center; gap: 6px; height: var(--head); }
+.box[data-desk] > .corner button {
+  padding: 4px 11px;
+  border-color: var(--voice-border-l2);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--voice-label-secondary);
+  font-size: 12.5px;
+}
+.box[data-desk] > .corner button:hover { background: var(--voice-bg-layer-2); color: var(--voice-label-primary); }
+.box[data-desk] > .corner .way { opacity: 1; }
+.place[data-desk='narrow'] > .box[data-desk] > .corner { gap: 4px; }
+.place[data-desk='narrow'] > .box[data-desk] > .corner button { padding: 3px 7px; font-size: 12px; }
+.place[data-tight] > .box[data-desk] > .corner {
+  top: calc(var(--head) + 12px);
+  right: calc(var(--width) - var(--large) + 12px);
+  height: auto;
+}
+.place[data-tight] > .box[data-desk] > .corner button {
+  border-color: transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--voice-bg-base) 74%, transparent);
+  color: var(--voice-label-primary);
+}
+.place[data-tight] > .box[data-desk] > .corner button:hover { background: var(--voice-bg-layer-2); }
+.place[data-tight] > .box[data-desk] > .status { max-width: calc(var(--large) - 212px); }
+.place[data-desk='stacked'][data-tight] > .box[data-desk] > .corner { flex-direction: column; align-items: flex-end; }
+.place[data-desk='stacked'][data-tight] > .box[data-desk] > .status { flex-direction: column; align-items: flex-start; max-width: calc(var(--large) - 116px); }
+
+/* The sentence has what is left under the pictures. */
+.box[data-desk] > .under { inset: calc(var(--head) + var(--large)) 0 0; justify-content: center; max-height: none; padding: 6px; }
+.box[data-desk] .caption { max-height: 100%; font-size: 21px; line-height: 1.38; text-align: center; text-wrap: balance; }
+.box[data-desk] .caption[data-long] { max-height: 100%; font-size: 17px; }
+.place[data-desk='narrow'] > .box[data-desk] .caption { font-size: 18px; }
+.place[data-desk='narrow'] > .box[data-desk] .caption[data-long] { font-size: 15px; }
+/* Wider than the pictures are there: as wide as the page, less its edges. */
+.place[data-desk='stacked'] > .box[data-desk] > .under {
+  inset: calc(var(--head) + var(--large)) auto 0 50%;
+  width: calc(100vw - 110px);
+  max-width: 560px;
+  transform: translateX(-50%);
+}
+.place[data-desk='stacked'] > .box[data-desk] .caption { font-size: 16px; }
+.place[data-desk='stacked'] > .box[data-desk] .caption[data-long] { font-size: 14px; }
+
+/* Every seat has the size of the large one all the time, as in full screen. `--at` is where a small one is, and `--cut` what is
+   left of it there: a square is shrunk, and of a strip the rest of the picture is cut off, from `--from` on, where its face is. */
+.box[data-desk] > .sight > .seat[data-slot] {
+  --at: translate(calc(var(--large) + var(--gap)), 0) scale(var(--shrunk));
+  --cut: inset(0 round calc(12px / var(--shrunk)));
+
+  inset: 0 auto auto 0;
+  width: var(--large);
+  height: var(--large);
+  overflow: visible;
+  clip-path: inset(0 round 14px);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.box[data-desk] > .sight > .seat[data-slot='2'] {
+  --at: translate(calc(var(--large) + var(--gap)), calc(var(--small) + var(--gap))) scale(var(--shrunk));
+}
+.box[data-desk] > .sight[data-strip] > .seat[data-slot] {
+  --at: translate(calc(var(--large) + var(--gap) - var(--from)), 0);
+  --cut: inset(0 calc(var(--large) - var(--from) - var(--small)) 0 var(--from) round 12px);
+}
+.box[data-desk] > .sight > .seat[data-place='small'] { clip-path: var(--cut); transform: var(--at); }
+
+.box[data-desk] > .sight > .mark[data-place='large'] { inset: 0 auto auto 0; width: var(--large); height: var(--large); border-radius: 14px; }
+.box[data-desk] > .sight > .mark[data-place='large']::before {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--name) 85%, transparent), 0 0 44px 2px color-mix(in srgb, var(--name) 38%, transparent);
+}
+.box[data-desk] > .sight > :is(.mark, .small)[data-place='small'] {
+  inset: 0 0 auto auto;
+  z-index: 2;
+  box-sizing: border-box;
+  width: var(--small);
+  height: var(--small);
+  border: 1px solid var(--voice-border-l3);
+  border-radius: 12px;
+}
+.box[data-desk] > .sight > :is(.mark, .small)[data-place='small'][data-slot='2'] { top: calc(var(--small) + var(--gap)); }
+.box[data-desk] > .sight[data-strip] > :is(.mark, .small)[data-place='small'] { height: var(--large); }
+/* The edge is the mark's, over the shade that the name stands on. */
+.box[data-desk] > .sight > .small[data-place] { border-width: 0; }
+.box[data-desk] > .sight > .mark[data-place='small'] { z-index: 3; }
+.box[data-desk] > .sight > .mark[data-place='small']::before {
+  inset: -1px;
+  box-shadow: 0 0 0 2px var(--name), 0 0 22px 3px color-mix(in srgb, var(--name) 55%, transparent);
+}
+.box[data-desk] .called { padding: 26px 8px 8px; font-size: max(12px, min(19px, (100cqw - 14px) / var(--ems, 5))); }
+.box[data-desk] > .sight[data-strip] .called { padding-bottom: 12px; font-size: max(12px, min(22px, (100cqw - 14px) / var(--ems, 5))); }
+
+/* What stands for them where there are none to be seen. */
+.line[data-desk] { flex: 1 1 auto; gap: 14px; min-width: 0; min-height: 40px; padding: 0; font-size: 13.5px; }
+.line[data-desk] > .show { margin-left: 0; border-radius: 8px; background: transparent; color: var(--voice-label-secondary); }
+.line[data-desk] > .show:hover { background: var(--voice-bg-layer-2); color: var(--voice-label-primary); }
+.none { color: var(--voice-label-secondary); }
+/* The letters of the names stand high in their line. */
+.names { display: inline-flex; gap: 14px; min-width: 0; padding-top: 3px; }
+.names > span {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--name);
+  font: 700 19px/1.35 'cc-cinzel', Georgia, 'Times New Roman', serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 160ms ease-out;
+}
+.names > span[data-quiet] { color: color-mix(in srgb, var(--name) 40%, var(--voice-label-secondary)); }
+
+/* Full screen: one is as large as a single face, and the others are small: one alone in the lower right corner, and of two the first
+   in the lower left one. `--w` and `--h` are the size of the large one, and of all seats, whoever is large: only the `transform` of
+   a seat changes. `--share` is what a small one is of it. */
+.box[data-full] .sight[data-several] {
+  --w: min(100cqw, (100cqh - var(--over, 0px)) * var(--ratio, 1));
+  --h: min(100cqh - var(--over, 0px), 100cqw / var(--ratio, 1));
+}
+.box[data-full] .sight[data-several] > :is(.seat, .mark, .small) {
+  /* How far the small one is from its side and the lower edge of the room. */
+  --right: 0px;
+  --bottom: 0px;
+  --share: 0.28;
+  --corner:
+    translate(calc((100cqw - var(--w)) / 2 - var(--right)), calc((100cqh - var(--over, 0px) - var(--h)) / 2 - var(--bottom)))
+    scale(var(--share));
+
+  inset: var(--over, 0px) 0 0;
+  width: var(--w);
+  height: var(--h);
+  margin: auto;
+  border-radius: 14px;
+}
+.box[data-full] .sight[data-several] > .seat { transform-origin: 100% 100%; will-change: transform; }
+.box[data-full] .sight[data-several] > .seat > :is(.holder, .drift) { inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; }
+.box[data-full] .sight[data-several] > .seat[data-place='small'] { z-index: 1; border-radius: calc(12px / var(--share)); transform: var(--corner); }
+
+.box[data-full] .sight[data-several] > .mark[data-place='large']::before {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--name) 80%, transparent), 0 0 58px 6px color-mix(in srgb, var(--name) 42%, transparent);
+}
+/* A hair short of opaque, while it is over the large one or grows over it, here and in the chat of the PC. The browser does not draw what is under something
+   opaque, and under a seat it cuts that out of the other face. A flat square of just that size and place has been seen there in
+   Chrome, after the small one had gone up. It never came in a test, so that this was the reason is not proven. Under something
+   that can be seen through nothing is cut out. */
+.box[data-full] .sight[data-several] > .seat[data-place='small'],
+.sight[data-swap] > .seat[data-place] { opacity: 0.999; }
+/* The mark and the button of the small one lie over it. They are not scaled, so that the line and the name stay sharp. */
+.box[data-full] .sight[data-several] > :is(.mark[data-place='small'], .small) {
+  inset: auto var(--right) var(--bottom) auto;
+  z-index: 2;
+  box-sizing: border-box;
+  width: calc(var(--w) * var(--share));
+  height: calc(var(--h) * var(--share));
+  margin: 0;
+  border: 1px solid var(--voice-border-l3);
+  border-radius: 12px;
+}
+.box[data-full] .sight[data-several] > .small[data-place] { border-color: transparent; }
+.box[data-full] .sight[data-several] > .mark[data-place='small'] { box-shadow: 0 6px 22px rgb(0 0 0 / 0.5); }
+.box[data-full] .sight[data-several] > .mark[data-place='small']::before {
+  inset: -1px;
+  box-shadow: 0 0 0 3px var(--name), 0 0 26px 5px color-mix(in srgb, var(--name) 60%, transparent);
+}
+.small {
+  --name: var(--voice-label-primary);
+
+  position: absolute;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  container-type: inline-size;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .small:hover { background: rgb(255 255 255 / 0.06); }
+}
+.small:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 3px; }
+.called {
+  position: absolute;
+  inset: auto -1px -1px;
+  display: block;
+  padding: 18px 6px 6px;
+  overflow: hidden;
+  background: linear-gradient(0deg, color-mix(in srgb, var(--voice-bg-base) 92%, transparent) 46%, transparent);
+  color: var(--name);
+  font-family: 'cc-cinzel', Georgia, 'Times New Roman', serif;
+  font-size: max(11px, min(15px, (100cqw - 14px) / var(--ems, 5)));
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* What is wrong with it, in a word; the rest is in the note. */
+.called > small {
+  display: block;
+  overflow: hidden;
+  color: var(--voice-label-primary);
+  font: 500 11px/1.3 -apple-system, 'Segoe UI', Roboto, sans-serif;
+  text-overflow: ellipsis;
+}
+.called > small[data-tone='wrong'] { color: var(--voice-state-warning-primary); }
+
+/* Where there is no room beside the large one the small one is over its corner, where no mouth is, and goes up while a
+   request or the settings are over the lower part. It is always up over a face that has its mouth in that corner, which
+   `data-raised` is for: each of the two that change places has it for the sake of the other one, and so keeps its own corner. */
+@container (max-aspect-ratio: 8 / 5) {
+  .box[data-full] .sight[data-several] > :is(.seat, .mark, .small) {
+    --right: calc((100cqw - var(--w)) / 2 + 10px);
+    --bottom: calc((100cqh - var(--over, 0px) - var(--h)) / 2 + 10px);
+    --share: 0.3;
+  }
+  .box[data-full] .sight[data-several] > :is(.seat, .mark, .small)[data-raised],
+  .box[data-full] .sight[data-several]:has(> [data-over]:not(:empty)) > :is(.seat, .mark, .small) {
+    --bottom: calc((100cqh - var(--over, 0px) + var(--h)) / 2 - var(--h) * var(--share) - 10px);
+  }
+  /* The note keeps clear of it. */
+  .box[data-full] .sight[data-several]:has(> :is([data-over]:not(:empty), .small[data-raised])) > .note { right: calc(var(--w) * 0.3 + 26px); }
+  /* With one at each side there is no room between them. */
+  .box[data-full] .sight[data-three]:has(> [data-over]:not(:empty)) > .note { right: 12px; margin-top: calc(var(--h) * 0.3 + 10px); }
+}
+/* A low window, where that would be too small to know a face by. There is no room for it and a request there, so it is away
+   while there is one; the words say who talks. */
+@container (max-height: 330px) {
+  .box[data-full] .sight[data-several] > :is(.seat, .mark, .small) { --share: 0.4; }
+  .box[data-full] .sight[data-several]:has(> [data-over]:not(:empty)) > :is([data-place='small'], .note) { visibility: hidden; }
+  .box[data-full] .sight[data-several] > .note { flex-flow: row nowrap; max-width: 100%; }
+}
+/* A phone on its side: requests need all of the right side. */
+@media (max-height: 480px) {
+  .box[data-full] .sight[data-several] > :is(.seat, .mark, .small) { --share: 0.42; --right: calc(100cqw - var(--w) * var(--share)); }
+  .box[data-full] .sight[data-three] > :is(.seat, .mark, .small) { --right: 0px; }
+}
+
+/* Of three there is one at the left as well. It has the same distances from there, and goes up for a request, but not for the
+   mouth of the large one. */
+.box[data-full] .sight[data-several] > .seat[data-left] {
+  --corner:
+    translate(calc(var(--right) - (100cqw - var(--w)) / 2), calc((100cqh - var(--over, 0px) - var(--h)) / 2 - var(--bottom)))
+    scale(var(--share));
+
+  transform-origin: 0 100%;
+}
+.box[data-full] .sight[data-several] > :is(.mark[data-place='small'], .small)[data-left] { inset: auto auto var(--bottom) var(--right); }
+
+/* What a small one of three is of its seat, for the size that it is drawn in (`drawFace`). */
+.box[data-full] .sight[data-three] > .seat[data-place='small'] { --drawn: var(--share); }
+.box[data-desk] > .sight[data-three] > .seat[data-place='small'] { --drawn: var(--shrunk); }
+
+/* The two change places, for as long as `data-swap` is there (SWAP_MS in voice-face-view.ts). The small one grows over the
+   large one, which stays as it is until it cannot be seen any more, and then appears in the corner. So nothing passes through
+   anything else, and the picture is never empty. The two that a graphics card does by itself, `transform` and `opacity`, are
+   kept apart from the others. An animation begins anew only when it has another name than the one before, which each of these
+   has when they turn back in the middle of it. The small one keeps the end of its own until the change is over, a moment later, or
+   it would be under the large one for that moment. */
+.box[data-full] .sight[data-swap] > .seat[data-place='large'] {
+  z-index: 2;
+  animation: grow 420ms cubic-bezier(0.4, 0, 0.2, 1), grow-edge 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.box[data-full] .sight[data-swap] > .seat[data-place='small'] { animation: back 660ms linear forwards, back-edge 660ms linear forwards; }
+.box[data-full] .sight[data-swap] > .mark[data-place='small'] { z-index: 4; animation: marked 660ms linear; }
+.box[data-full] .sight[data-swap] > .mark[data-place='large'] { animation: marked-large 560ms linear; }
+.box[data-full] .sight[data-swap] > .small[data-place] { z-index: 4; pointer-events: none; animation: marked 660ms linear; }
+.box[data-full] .sight[data-swap] > .small[data-place][data-seat='2'] { animation-name: marked-second; }
+@keyframes grow { from { transform: var(--corner); } }
+@keyframes grow-edge { from { border-radius: calc(12px / var(--share)); } }
+@keyframes back {
+  0%, 67% { opacity: 1; transform: none; }
+  67.01%, 71% { opacity: 0; transform: none; }
+  71.01%, 75% { opacity: 0; transform: var(--corner); }
+  100% { transform: var(--corner); }
+}
+@keyframes back-edge {
+  0%, 71% { z-index: 0; border-radius: 14px; }
+  71.01%, 100% { z-index: 3; border-radius: calc(12px / var(--share)); }
+}
+@keyframes marked { 0%, 75% { opacity: 0; } }
+@keyframes marked-large { 0%, 75% { opacity: 0; } }
+@keyframes marked-second { 0%, 75% { opacity: 0; } }
+@keyframes marked-third { 0%, 75% { opacity: 0; } }
+@keyframes appear { from { opacity: 0; } }
+
+/* The same in the chat of the PC, where what is cut off changes with the place. */
+.box[data-desk] > .sight[data-swap] > .seat[data-place='large'] { z-index: 2; animation: desk-grow 420ms cubic-bezier(0.4, 0, 0.2, 1); }
+.box[data-desk] > .sight[data-swap] > .seat[data-place='small'] { animation: desk-back 660ms linear, desk-layer 660ms linear; }
+.box[data-desk] > .sight[data-swap] > .mark[data-place='small'] { z-index: 4; animation: marked 660ms linear; }
+.box[data-desk] > .sight[data-swap] > .mark[data-place='large'] { animation: marked-large 560ms linear; }
+.box[data-desk] > .sight[data-swap] > .small[data-place] { z-index: 4; pointer-events: none; animation: marked 660ms linear; }
+.box[data-desk] > .sight[data-swap] > .small[data-place][data-seat='2'] { animation-name: marked-second; }
+.sight[data-several][data-swap] > .small[data-place='small'][data-seat='3'] { animation-name: marked-third; }
+@keyframes desk-grow { from { clip-path: var(--cut); transform: var(--at); } }
+@keyframes desk-back {
+  0%, 67% { opacity: 1; clip-path: inset(0 round 14px); transform: none; }
+  67.01%, 71% { opacity: 0; clip-path: inset(0 round 14px); transform: none; }
+  71.01%, 75% { opacity: 0; clip-path: var(--cut); transform: var(--at); }
+  100% { clip-path: var(--cut); transform: var(--at); }
+}
+@keyframes desk-layer { 0%, 71% { z-index: 0; } 71.01%, 100% { z-index: 3; } }
+
+/* Whoever keeps the place beside the large one while two others change theirs. */
+.sight[data-several][data-swap] > :is(.seat, .mark, .small)[data-place='small'][data-still] { pointer-events: auto; animation: none; }
+/* In full screen it can be over the large one, and stays there, over the one that grows as well. When the new large one has its mouth
+   in another corner than the last, it goes up or down. */
+.box[data-full] .sight[data-swap] > .seat[data-still] { z-index: 3; transition: transform 420ms cubic-bezier(0.4, 0, 0.2, 1); }
+.box[data-full] .sight[data-swap] > :is(.mark, .small)[data-still] { transition: bottom 420ms cubic-bezier(0.4, 0, 0.2, 1); }
+/* In the chat the one that grows comes past it, over its name as well. */
+.box[data-desk] > .sight[data-swap] > :is(.mark, .small)[data-place='small'][data-still] { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mark::before, .mark[data-talks]::before, .box:not([data-full], [data-desk]) > .sight[data-several] > .seat::after { transition: none; }
+  .mark[data-talks]::before { opacity: 1; }
+  .mark[data-next]::before { opacity: 0.4; animation: none; }
+  /* Nothing moves: the other face fades in where it belongs. */
+  .box[data-full] .sight[data-swap] > .seat[data-place='large'] { animation: appear 200ms linear; }
+  .box[data-full] .sight[data-swap] > .seat[data-place='small'] { animation-duration: 320ms; }
+  .box[data-full] .sight[data-swap] > :is(.mark, .small)[data-place] { animation-duration: 320ms; }
+  .box[data-full] .sight[data-swap] > [data-still] { transition: none; }
+  .backdrops > .backdrop { transition-duration: 200ms; }
+  .box[data-desk] > .sight[data-swap] > .seat[data-place='large'] { animation: appear 200ms linear; }
+  .box[data-desk] > .sight[data-swap] > .seat[data-place='small'] { animation-duration: 320ms; }
+  .box[data-desk] > .sight[data-swap] > :is(.mark, .small)[data-place] { animation-duration: 320ms; }
+  .names > span { transition: none; }
+}

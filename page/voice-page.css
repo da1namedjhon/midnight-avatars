@@ -1,0 +1,548 @@
+/*
+ * The look of the page: its colours, and every rule that begins with `cc-`. The larger parts of the talk have
+ * a sheet of their own beside their component (`*.module.css`) and take the colours from here.
+ *
+ * There is one theme, a dark one: near-black glass with a lime accent. To change it, change the values below;
+ * nothing else in the page writes a colour of its own but the terminal (`TERM_THEME` in terminal-session.tsx),
+ * the names of the avatars and what is drawn over their pictures.
+ *
+ * `backdrop-filter` is only on the title row and never moves, and only transform, opacity and colours are
+ * animated, so that the page costs little while it stands open for hours.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --voice-accent-rgb: 163 230 53;
+  --voice-accent-2-rgb: 100 116 139;
+  --voice-brand-primary: #a3e635;
+
+  --voice-label-primary: #e8eae6;
+  --voice-label-secondary: #a0a49c;
+  --voice-label-tertiary: #8a8e86;
+  /* On a button that is filled with the accent. */
+  --voice-label-primary-foreground: #0b0b0c;
+
+  --voice-bg-base: #17181b;
+  --voice-bg-layer-1: color-mix(in srgb, #17181b, white 4%);
+  --voice-bg-layer-2: color-mix(in srgb, #17181b, white 7%);
+
+  --voice-border-l1: rgb(255 255 255 / .06);
+  --voice-border-l2: rgb(255 255 255 / .12);
+  --voice-border-l3: rgb(255 255 255 / .18);
+  /* The upper edge of a card, where the light falls on it. */
+  --voice-border-edge: rgb(255 255 255 / .22);
+
+  --voice-interactive-bg-hover: rgb(255 255 255 / .06);
+  --voice-button-primary-fill: #a3e635;
+  --voice-button-primary-hover: rgb(163 230 53 / .85);
+  --voice-button-ghost-active-fill: rgb(163 230 53 / .14);
+  --voice-button-tool-bar-fill: rgb(255 255 255 / .06);
+  --voice-button-tool-bar-hover: rgb(255 255 255 / .10);
+
+  --voice-state-success-primary: #22c55e;
+  --voice-state-warning-primary: #fbbf24;
+  --voice-state-error-primary: #f25a5a;
+}
+
+.cc-page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(900px 480px at 8% -10%, rgb(var(--voice-accent-rgb) / .14), transparent 60%),
+    radial-gradient(700px 420px at 96% 110%, rgb(var(--voice-accent-2-rgb) / .16), transparent 60%),
+    linear-gradient(180deg, #0b0b0c 0%, #16171a 55%, #0b0b0c 100%);
+  color: var(--voice-label-primary);
+  font: 14px/1.5 -apple-system, 'Segoe UI', Roboto, sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--voice-accent-rgb) / .28) transparent;
+}
+
+/* In the place of the page, while the app has not said yet what to show (App.tsx). */
+.cc-wait { align-items: center; justify-content: center; margin: 0; color: var(--voice-label-secondary); }
+
+/* Grain over the whole backdrop. It sits at z-index 0, and the title row and Claude Code's pane at 1. */
+.cc-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(rgb(255 255 255 / .05) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mix-blend-mode: overlay;
+  opacity: .35;
+  pointer-events: none;
+}
+
+.cc-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 52px; padding: 6px 16px; border-bottom: 1px solid var(--voice-border-l2); background: linear-gradient(180deg, rgb(255 255 255 / .10), rgb(255 255 255 / .03)); backdrop-filter: blur(10px); }
+.cc-title { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+/* Always there: Anthropic's rules and European law want it said that one talks to a machine. */
+.cc-head-ai { flex: 0 0 auto; color: var(--voice-label-secondary); font-size: 12px; }
+
+/* What every part of the page uses: buttons, chips, notes. */
+.cc-action { border: 1px solid var(--voice-border-l1); background: transparent; color: var(--voice-label-primary); border-radius: 8px; padding: 6px 14px; cursor: pointer; font: inherit; }
+.cc-action:hover { background: var(--voice-bg-layer-2); }
+.cc-action.is-on { color: var(--voice-brand-primary); border-color: var(--voice-brand-primary); }
+.cc-kill { border: 1px solid var(--voice-state-error-primary); color: var(--voice-state-error-primary); background: transparent; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.cc-kill:hover { background: rgb(248 113 113 / .12); }
+.cc-mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+.cc-note { display: flex; align-items: flex-start; gap: 10px; flex: none; padding: 7px 12px; border: 1px solid; border-radius: 8px; font-size: 12.5px; }
+.cc-note.is-error { border-color: var(--voice-state-error-primary); color: var(--voice-state-error-primary); }
+.cc-note.is-notice { border-color: var(--voice-brand-primary); color: var(--voice-brand-primary); }
+.cc-note-text { flex: 1 1 auto; min-width: 0; word-break: break-word; }
+.cc-note-x { flex: 0 0 auto; padding: 0 2px; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; line-height: 1.5; }
+.cc-note-x:hover { opacity: .7; }
+:is(.cc-action, .cc-kill, .cc-term-pick, .cc-term-close):focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+.cc-term-chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--voice-border-l1); color: var(--voice-label-secondary); text-transform: uppercase; letter-spacing: .4px; }
+
+/* The talk of the live voice session: the column that a phone has it in (VoiceDock.tsx),
+   and under it what the PC makes of the same parts (VoiceDesk.tsx). They
+   stand under one another in the order they have in the tree and know nothing of
+   each other. The conversation is the one that gives way; once it has no height left the
+   notices do so, and last the requests, but never the face, whose mouth is to stay in
+   view. What does not fit in a part scrolls there.
+
+   The column may have no `z-index`, no `transform` and no containment: the face in it
+   covers the page in full screen, over the terminal, which it could not from within any
+   of them (VoiceFace.module.css). */
+.cc-live { --edge: 14px; position: relative; display: flex; flex-direction: column; flex: 1 1 0; box-sizing: border-box; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--voice-border-l2); border-top-color: var(--voice-border-edge); border-radius: 12px; background: var(--voice-bg-base); font-size: 13px; }
+.cc-live > * { flex: 0 0 auto; min-width: 0; }
+.cc-live-ended { position: relative; z-index: 1; flex: 0 0 auto; margin: 10px 14px 0; }
+.cc-live :is(.cc-action, .cc-kill), .cc-live-menu :is(.cc-action, .cc-kill) { padding: 4px 10px; font: inherit; font-size: 12.5px; }
+:is(.cc-live, .cc-live-menu) .cc-kill:disabled { opacity: .45; cursor: default; }
+/* As wide as the longest of the words it can have, so that it moves nothing when they change. */
+.cc-live-fit { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+.cc-live-fit::after { content: attr(data-widest); height: 0; overflow: hidden; visibility: hidden; }
+/* The two with words are as wide as each other where there is room for that, and never
+   narrower than their words; what the random avatar has to say is a line under all four. */
+.cc-live-main { display: grid; grid-template-columns: repeat(2, minmax(max-content, 1fr)) repeat(2, 36px); gap: 6px; padding: 8px var(--edge) 12px; border-bottom: 1px solid var(--voice-border-l2); }
+.cc-live-main > .cc-action { min-width: 0; min-height: 34px; padding-inline: 4px; border-color: var(--voice-border-l2); border-radius: 9px; background: var(--voice-button-tool-bar-fill); font-size: 13px; white-space: nowrap; }
+.cc-live-main > .cc-action:hover:enabled { background: var(--voice-button-tool-bar-hover); }
+.cc-live-main > .cc-action.is-on { border-color: var(--voice-brand-primary); }
+.cc-live-main > :is(.cc-voice-gear, .cc-live-shuffle) { display: inline-flex; align-items: center; justify-content: center; }
+.cc-live-shuffle svg { display: block; }
+.cc-live-shuffle-note { color: var(--voice-state-warning-primary); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+/* It is as wide as the row, and has no say in how wide the row's columns are. */
+.cc-live-main > .cc-live-shuffle-note { grid-column: 1 / -1; grid-row: 2; contain: inline-size; }
+.cc-live-now { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+/* `--level` is the microphone's loudness, written with every frame. */
+.cc-live-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: var(--voice-label-tertiary); transform: scale(calc(1 + min(1, var(--level, 0) * 4) * .6)); transition: transform .08s linear, background-color .15s linear; }
+.cc-live-dot:is([data-state='listening'], [data-state='hearing']) { background: var(--voice-brand-primary); }
+.cc-live-dot[data-state='thinking'] { background: var(--voice-state-success-primary); }
+.cc-live-dot:is([data-state='thinking'], [data-state='starting']) { animation: cc-live-pulse 1.2s ease-in-out infinite; }
+/* Bars for the voice that is heard, with rounded ends. */
+.cc-live-dot[data-state='speaking'] { --bar: var(--voice-brand-primary); width: 23px; height: 14px; border-radius: 0; transform: none; background: linear-gradient(var(--bar) 0 0) 0 50% / 3px 5px, linear-gradient(var(--bar) 0 0) 5px 50% / 3px 11px, linear-gradient(var(--bar) 0 0) 10px 50% / 3px 14px, linear-gradient(var(--bar) 0 0) 15px 50% / 3px 8px, linear-gradient(var(--bar) 0 0) 20px 50% / 3px 4px; background-repeat: no-repeat; }
+@keyframes cc-live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+.cc-live-state { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--voice-label-primary); }
+/* Beside the state, for as long as there is something to silence. */
+.cc-live .cc-live-hush { padding: 3px 12px; border-radius: 999px; }
+.cc-live .cc-live-hush:disabled { display: none; }
+
+/* The conversation, with its end at the bottom. What scrolls away at the top fades. */
+.cc-live > .cc-live-talk { position: relative; display: flex; flex: 1 1 0; min-height: 0; }
+.cc-live-lines { flex: 1 1 0; min-width: 0; margin: 0; padding: 12px calc(var(--edge) + 2px) 8px; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: flex; flex-direction: column; gap: 12px; list-style: none; color: var(--voice-label-secondary); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; mask-image: linear-gradient(180deg, transparent, #000 30px); }
+.cc-live-lines > li { flex: 0 0 auto; display: flex; flex-direction: column; }
+.cc-live-lines > li:first-child { margin-top: auto; }
+.cc-live-lines > li[data-who='voice'] { color: var(--voice-label-primary); }
+.cc-live-lines:focus { outline: none; }
+.cc-live-talk:has(> .cc-live-lines:focus-visible)::after { content: ''; position: absolute; inset: 2px; border-radius: 8px; outline: 2px solid var(--voice-brand-primary); pointer-events: none; }
+.cc-live-who { font-size: 12.5px; font-weight: 600; color: var(--voice-label-tertiary); }
+.cc-live-lines > li[data-who='voice'] .cc-live-who { color: var(--voice-brand-primary); }
+/* The name of a face (VoiceFaceName.tsx), in its colour, which the element has itself. */
+.cc-live-lines > li[data-who='voice'] .cc-live-who[data-named] { font-family: 'cc-cinzel', Georgia, 'Times New Roman', serif; font-size: 13.5px; font-weight: 700; letter-spacing: .02em; }
+.cc-live-quiet { color: var(--voice-label-secondary); }
+
+/* What is needed less often, on one line that does not ask to be looked at. */
+.cc-live-more { display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 8px; }
+.cc-live-btns { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-left: auto; max-width: 100%; }
+.cc-live-more > .cc-live-btns { flex-wrap: nowrap; justify-content: flex-start; margin-left: 0; }
+.cc-live-more > .cc-live-btns > .cc-action { flex: 0 1 auto; min-width: 0; min-height: 28px; padding: 3px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-live-more > .cc-live-btns > .cc-action:not(.is-on) { border-color: transparent; color: var(--voice-label-secondary); }
+.cc-live-more > .cc-live-btns > .cc-action:not(.is-on):hover:enabled { color: var(--voice-label-primary); }
+.cc-live-more > .cc-live-btns > .cc-action:last-child { margin-left: auto; }
+/* While several avatars talk it has more to say, and in a narrow column takes a second line rather than lose its end. */
+.cc-live-chat { padding-inline: 6px; text-wrap: balance; font-weight: 600; color: var(--voice-state-warning-primary); }
+/* In the colour of the line that goes with it. */
+.cc-action.cc-live-chat-only.is-on { border-color: var(--voice-state-warning-primary); background: color-mix(in srgb, var(--voice-state-warning-primary) 16%, transparent); color: var(--voice-state-warning-primary); }
+.cc-live-say .cc-action { border-color: var(--voice-border-l2); }
+.cc-live-say { display: flex; align-items: stretch; gap: 6px; min-width: 0; min-height: 0; }
+.cc-live-more > .cc-live-say { height: 54px; }
+.cc-live-say-box { flex: 1 1 0; min-width: 0; height: 100%; box-sizing: border-box; resize: none; padding: 5px 9px; border: 1px solid var(--voice-border-l2); border-radius: 8px; background: var(--voice-bg-base); color: var(--voice-label-primary); font: inherit; line-height: 1.4; }
+.cc-live-say-box::placeholder { color: var(--voice-label-tertiary); }
+.cc-live-say-box:focus { outline: none; border-color: var(--voice-brand-primary); }
+/* The rarest ones (VoiceDockMenu.tsx). */
+.cc-live-menu { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; border: 1px solid var(--voice-border-l2); border-radius: 10px; background: var(--voice-bg-layer-1); box-shadow: 0 8px 24px rgb(0 0 0 / .45); font-size: 12.5px; }
+
+/* The notices give way before a request does, down to their first line or two. */
+.cc-live > .cc-live-notes { flex: 0 1000 auto; min-height: 44px; display: flex; flex-direction: column; gap: 6px; padding: 2px 10px 8px; overflow-y: auto; }
+.cc-live-notes > .cc-note { flex: 0 0 auto; padding: 5px 10px; font-size: 12.5px; line-height: 1.4; }
+/* What Claude Code asks. The first request is whole with its buttons, and the next one
+   shows its edge where there is no room for it. */
+.cc-live > .cc-live-asks { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px 10px 10px; overflow-y: auto; }
+.cc-live-ask { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; padding: 8px 10px; border: 1px solid var(--voice-state-warning-primary); border-radius: 8px; }
+.cc-live-ask-text { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cc-live-ask-title { font-weight: 600; color: var(--voice-state-warning-primary); }
+/* The exact command, whole: it wraps, and scrolls once it is long. */
+.cc-live-ask-detail { display: block; max-height: 144px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--voice-label-primary); }
+.cc-live-asks > .cc-live-ask { flex: 0 0 auto; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 9px; padding: 11px 12px 12px; border-radius: 12px; background: color-mix(in srgb, var(--voice-state-warning-primary) 7%, transparent); font-size: 14px; }
+.cc-live-asks .cc-live-ask-text { flex: 0 0 auto; gap: 5px; }
+.cc-live-asks .cc-live-ask-detail { max-height: clamp(57px, 12vh, 112px); font-size: 13px; line-height: 19px; }
+.cc-live-asks .cc-live-btns { gap: 8px; margin: 0; }
+.cc-live-asks .cc-live-btns > button { flex: 1 1 auto; min-width: 72px; min-height: 36px; font-size: 14px; font-weight: 600; }
+.cc-live-asks .cc-live-btns > :is(.cc-live-allow, .cc-kill) { flex-basis: 0; }
+.cc-live-asks .cc-live-btns > .cc-action:not(.cc-live-allow) { border-color: var(--voice-border-l2); }
+.cc-live-ask .cc-live-allow { border-color: var(--voice-button-primary-fill); background: var(--voice-button-primary-fill); color: var(--voice-label-primary-foreground); }
+.cc-live-ask .cc-live-allow:hover:enabled { background: var(--voice-button-primary-hover); }
+/* A low window: the same parts, closer together. */
+@media (max-height: 760px) {
+  .cc-live { --edge: 10px; }
+  .cc-live-lines { gap: 8px; padding-top: 8px; }
+  .cc-live-main { padding-bottom: 10px; }
+  .cc-live-more { padding-block: 4px 6px; }
+  .cc-live-asks > .cc-live-ask { gap: 7px; padding: 9px 10px 10px; }
+}
+
+/* The talk on the PC (VoiceDesk.tsx): the chat has the whole page, the faces with the sentence
+   and the buttons at the left and the conversation at the right. The parts are those above. What
+   is said there of the column holds here as well, with everything around the face in it: no
+   `z-index`, no `transform` and no containment. How large the faces are is written by the
+   component, and `data-size` says which arrangement that is for (voice-desk-room.ts). */
+.cc-desk-view { display: flex; flex: 1 1 0; min-width: 0; min-height: 0; outline: none; }
+.cc-live.cc-desk-chat { flex-direction: row; }
+.cc-desk-faces { display: flex; flex-direction: column; box-sizing: border-box; padding: 4px 0 16px 18px; }
+.cc-desk-faces > .cc-live-main { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; border: 0; }
+.cc-desk-faces > .cc-live-main > .cc-action { min-height: 40px; padding: 6px 18px; font-size: 14px; }
+.cc-desk-faces > .cc-live-main > :is(.cc-voice-gear, .cc-live-shuffle) { width: 42px; padding: 0; }
+.cc-desk-faces > .cc-live-main > .cc-live-shuffle-note { flex: 0 0 100%; text-align: center; }
+.cc-live > .cc-desk-side { display: flex; flex: 1 1 0; flex-direction: column; margin-left: 20px; border-left: 1px solid var(--voice-border-l2); }
+.cc-desk-side > * { flex: 0 0 auto; min-width: 0; box-sizing: border-box; }
+.cc-desk-side > .cc-live-talk { position: relative; display: flex; flex: 1 1 0; min-height: 60px; }
+.cc-desk-side .cc-live-lines { gap: 18px; padding: 16px 22px 10px; font-size: 16px; line-height: 1.5; }
+.cc-desk-side .cc-live-lines > li { max-width: 68ch; }
+.cc-desk-side .cc-live-who { font-size: 13.5px; }
+.cc-desk-side .cc-live-lines > li[data-who='voice'] .cc-live-who[data-named] { font-size: 15.5px; }
+.cc-desk-side > .cc-live-more { padding: 6px 14px 12px; }
+.cc-desk-side > .cc-live-more > .cc-live-btns > .cc-action { min-height: 34px; font-size: 13.5px; }
+.cc-desk-side > .cc-live-notes { display: flex; flex: 0 1000 auto; flex-direction: column; gap: 6px; min-height: 44px; padding: 2px 14px 10px; overflow-y: auto; }
+.cc-desk-side > .cc-live-asks { display: flex; flex: 0 1 auto; flex-direction: column; gap: 8px; min-height: 0; padding: 2px 14px 14px; overflow-y: auto; }
+
+/* A narrow window: the same order, everything a size smaller. */
+.cc-desk-chat[data-size='narrow'] > .cc-desk-faces { padding-left: 12px; }
+.cc-desk-chat:not([data-size='wide']) .cc-live-lines { gap: 14px; padding: 12px 16px 8px; font-size: 14.5px; }
+.cc-desk-chat:not([data-size='wide']) > .cc-desk-side { margin-left: 12px; }
+.cc-desk-chat:not([data-size='wide']) .cc-live-more { padding-inline: 8px; }
+.cc-desk-chat:not([data-size='wide']) :is(.cc-live-notes, .cc-live-asks) { padding-inline: 10px; }
+/* Too narrow for the two next to each other. */
+.cc-live.cc-desk-chat[data-size='stacked'] { flex-direction: column; }
+.cc-desk-chat[data-size='stacked'] > .cc-desk-faces { padding: 0 12px 10px; }
+.cc-desk-chat[data-size='stacked'] > .cc-desk-faces > .cc-live-main { gap: 6px; }
+.cc-desk-chat[data-size='stacked'] > .cc-desk-faces > .cc-live-main > .cc-action { min-height: 34px; padding-inline: 12px; }
+.cc-live.cc-desk-chat[data-size='stacked'] > .cc-desk-side { margin-left: 0; border-top: 1px solid var(--voice-border-l2); border-left: 0; }
+
+/* No face to be seen: one line with the state and the buttons, and the conversation in the
+   middle of the page, no wider than it can be read. */
+.cc-live.cc-desk-chat[data-bare] { flex-direction: column; }
+.cc-desk-chat[data-bare] > .cc-desk-faces { flex-flow: row wrap; align-items: center; gap: 8px 14px; padding: 9px 14px; }
+.cc-live.cc-desk-chat[data-bare] > .cc-desk-side { margin-left: 0; border-top: 1px solid var(--voice-border-l2); border-left: 0; }
+.cc-desk-chat[data-bare] .cc-live-lines > li { align-self: center; box-sizing: border-box; width: min(100%, 760px); max-width: none; padding-inline: 8px; }
+.cc-desk-chat[data-bare] > .cc-desk-side > :is(.cc-live-more, .cc-live-notes, .cc-live-asks) { align-self: center; width: min(100%, 788px); }
+
+/* What is left of it over Claude Code: one line, and under it what waits for the user. */
+.cc-desk-line { position: relative; z-index: 1; display: flex; flex: 0 0 auto; align-items: center; gap: 14px; box-sizing: border-box; min-width: 0; height: 60px; padding: 0 12px 0 14px; border: 1px solid var(--voice-border-l2); border-top-color: var(--voice-border-edge); border-radius: 12px; background: var(--voice-bg-base); font-size: 13px; }
+.cc-desk-line > :not(.cc-desk-says) { flex: 0 0 auto; }
+.cc-desk-pictures { display: flex; gap: 7px; margin-left: -4px; }
+.cc-desk-pictures > img { display: block; width: 42px; height: 42px; border-radius: 9px; object-fit: cover; opacity: .6; transition: opacity .16s ease-out; }
+.cc-desk-pictures > img[data-talks] { --ring: var(--name, var(--voice-label-primary)); opacity: 1; box-shadow: 0 0 0 2px var(--ring), 0 0 14px color-mix(in srgb, var(--ring) 60%, transparent); }
+.cc-desk-says { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--voice-label-primary); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.cc-desk-btns { display: flex; gap: 8px; }
+.cc-desk-btns > .cc-action { min-height: 38px; padding: 6px 16px; border-color: var(--voice-border-l2); border-radius: 9px; background: var(--voice-button-tool-bar-fill); font-size: 13.5px; white-space: nowrap; }
+.cc-desk-btns > .cc-action:hover:enabled { background: var(--voice-button-tool-bar-hover); }
+.cc-desk-btns > .cc-action.is-on { border-color: var(--voice-brand-primary); }
+/* At most half of the page, so that what is asked about can still be read. */
+.cc-desk-asked { position: relative; z-index: 1; display: flex; flex: 0 1 auto; flex-direction: column; gap: 8px; min-height: 0; max-height: 50%; overflow-y: auto; }
+.cc-desk-asked:empty { display: none; }
+.cc-desk-asked > :is(.cc-live-notes, .cc-live-asks) { display: flex; flex: 0 0 auto; flex-direction: column; gap: 8px; }
+.cc-desk-asked .cc-live-ask { flex-flow: row wrap; align-items: center; gap: 8px 14px; padding: 10px 12px 10px 14px; background: color-mix(in srgb, var(--voice-state-warning-primary) 8%, var(--voice-bg-base)); }
+.cc-desk-asked .cc-live-ask-text { flex: 1 1 260px; }
+.cc-desk-asked .cc-live-btns > button { flex: 0 0 auto; min-width: 96px; min-height: 38px; padding: 5px 12px; font: inherit; font-size: 14px; font-weight: 600; }
+
+/* How the work stands, in the bar of Claude Code's pane. One line, always: the bar is as
+   high whatever is in it. Where there is too little room the activity goes first, then the effort, the
+   task and the model. */
+.cc-live-badges { display: inline-flex; flex: 0 0 auto; gap: 6px; min-width: 0; max-width: 100%; }
+.cc-live-badges .cc-term-chip { flex: 0 1 auto; box-sizing: border-box; min-width: 0; max-width: 100%; padding: 2px 9px; border-color: var(--voice-border-l2); font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: 0; text-transform: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-live-badges .cc-term-chip:first-child { flex-shrink: 0; }
+/* A name of another form is shown as it was reported. */
+.cc-live-badges .cc-live-model { max-width: 160px; }
+.cc-live-badges button.cc-term-chip { flex-shrink: 0; background: transparent; font-family: inherit; cursor: pointer; }
+.cc-live-badges button.cc-term-chip:hover { background: var(--voice-interactive-bg-hover); }
+.cc-live-badges button.cc-term-chip:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 1px; }
+.cc-live-badges .cc-live-agents { color: var(--voice-label-primary); }
+.cc-live-badges .cc-live-agents.is-quiet { color: var(--voice-label-tertiary); }
+/* A time that counts (VoiceElapsed.tsx). Every digit is as wide as any other, and
+   the time keeps its own letter case where a badge is in capitals. */
+.cc-live-elapsed { flex: 0 0 auto; white-space: pre; text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.cc-live-elapsed > span { display: inline-block; text-align: right; }
+.cc-term-chip[data-worker='working'] { color: var(--voice-state-success-primary); border-color: var(--voice-state-success-primary); }
+.cc-term-chip[data-worker='asking'] { color: var(--voice-state-warning-primary); border-color: var(--voice-state-warning-primary); }
+.cc-term-chip[data-worker='failed'] { color: var(--voice-state-error-primary); border-color: var(--voice-state-error-primary); }
+.cc-live-badges .cc-term-chip.stale { color: var(--voice-state-warning-primary); border-color: var(--voice-state-warning-primary); }
+.cc-live-task, .cc-live-activity { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.cc-live-task { flex: 0 1 auto; color: var(--voice-label-secondary); }
+.cc-live-effort { flex: 0 0 auto; white-space: nowrap; font-size: 12px; color: var(--voice-label-tertiary); }
+.cc-live-activity { flex: 0 100 auto; font-size: 11.5px; color: var(--voice-label-tertiary); }
+@container (max-width: 860px) {
+  .cc-live-effort, .cc-live-activity { display: none; }
+}
+@container (max-width: 520px) {
+  .cc-live-task { display: none; }
+}
+@container (max-width: 400px) {
+  .cc-live-badges .cc-live-model { display: none; }
+}
+/* The voice settings (VoiceConfig.tsx), laid out against the stage, which has the
+   height for them. They hang from the title row, or stand beside the gear of the
+   talk, over what is there: `--from` is that gear's right edge. They always end
+   inside the stage, and scroll. */
+.cc-voice-config { position: absolute; top: 8px; right: 14px; z-index: 4; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; width: min(380px, 100% - 28px); max-height: calc(100% - 18px); overflow-y: auto; padding: 12px 14px; border: 1px solid var(--voice-border-l2); border-radius: 12px; background: var(--voice-bg-layer-1); box-shadow: 0 8px 24px rgb(0 0 0 / .45); color: var(--voice-label-primary); font-size: 12.5px; }
+.cc-voice-config[data-beside] { top: 12px; right: auto; left: max(10px, min(var(--from, 10px), 100% - 394px)); max-height: calc(100% - 26px); }
+/* On a phone it has the whole view, and a row of its own with the button that closes it. */
+.cc-voice-top { position: sticky; top: -12px; z-index: 1; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; margin: -12px -14px 0; padding: 6px 14px; background: var(--voice-bg-layer-1); }
+.cc-voice-config:focus { outline: none; }
+.cc-voice-config input:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+.cc-voice-gear svg { display: block; }
+.cc-voice-group { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; min-width: 0; }
+.cc-voice-group + .cc-voice-group { padding-top: 12px; border-top: 1px solid var(--voice-border-l2); }
+.cc-voice-head { margin: 0; color: var(--voice-label-primary); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+/* With a question mark the line is higher, and is not to stand further from its group for it. */
+.cc-voice-group > :has(> .cc-voice-head) { margin-block: -3px; }
+/* What is folded away stands together at the end of its group (VoiceFold.tsx), and a text that is
+   fetched when it is opened (VoiceFaceMemory.tsx) looks the same as the folds beside it. */
+.cc-voice-folds { display: flex; flex-direction: column; min-width: 0; }
+.cc-voice-config summary { display: flex; align-items: center; gap: 7px; box-sizing: border-box; min-height: 28px; border-radius: 6px; color: var(--voice-label-secondary); list-style: none; cursor: pointer; }
+.cc-voice-config summary::-webkit-details-marker { display: none; }
+.cc-voice-config summary::before { content: ''; box-sizing: border-box; flex: 0 0 auto; width: 6px; height: 6px; margin: 0 3px 0 1px; border: solid currentcolor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transition: transform 160ms ease-out; }
+.cc-voice-config details[open] > summary::before { transform: translateY(-1px) rotate(135deg); }
+.cc-voice-config summary:hover, .cc-voice-config details[open] > summary { color: var(--voice-label-primary); }
+.cc-voice-config summary:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cc-voice-config summary::before { transition: none; } }
+.cc-voice-row { display: grid; grid-template-columns: minmax(90px, 36%) minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; min-width: 0; }
+.cc-voice-row .cc-term-pick { grid-column: 2 / -1; width: 100%; }
+.cc-voice-label, .cc-voice-hint { color: var(--voice-label-secondary); }
+.cc-voice-hint { font-size: 11.5px; }
+/* One that has nothing to say now takes no room, and is still there for a screen reader to notice when it has. */
+.cc-voice-group > .cc-voice-hint:empty { margin-top: -8px; }
+.cc-voice-slider { width: 100%; min-width: 0; margin: 0; accent-color: var(--voice-brand-primary); cursor: pointer; }
+.cc-voice-slider:disabled { opacity: .45; cursor: default; }
+.cc-voice-reading { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+.cc-voice-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.cc-voice-toggle input { flex: 0 0 auto; margin: 0; accent-color: var(--voice-brand-primary); }
+.cc-voice-notice { padding: 6px 8px; border: 1px solid var(--voice-state-warning-primary); border-radius: 8px; color: var(--voice-state-warning-primary); overflow-wrap: anywhere; }
+/* The way back to the setup. */
+.cc-voice-setup { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cc-voice-setup > .cc-action { flex: 0 0 auto; border-color: var(--voice-border-l2); padding: 4px 12px; }
+/* Claude Code's pane (VoiceWorkerPane.tsx): a card with one bar at its top, a
+   message box at its foot, and between them its terminal, or a list of what it did.
+   The text of the list is the size of the terminal's (`TERM_FONT_PX` in
+   terminal-session.tsx), and what a tool ran or printed is in the terminal's face.
+   Prose stops at a line length that is comfortable to read; what a tool printed
+   takes the whole width, because its lines are as long as they are. A tool's output
+   scrolls inside a fixed height, so one long result does not push the steps around
+   it out of view. */
+.cc-work { position: relative; z-index: 1; container-type: inline-size; --cc-work-size: 13px; --cc-work-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', ui-monospace, monospace; display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; box-sizing: border-box; overflow: hidden; border: 1px solid var(--voice-border-l2); border-top-color: var(--voice-border-edge); border-radius: 12px; background: var(--voice-bg-base); }
+/* The agents stand beside the log; where that would leave the log too narrow they
+   are a short list above it, one line each, which scrolls to the one on show. */
+.cc-work-body { display: flex; gap: 10px; flex: 1 1 0; min-width: 0; min-height: 0; }
+.cc-work-view { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; min-height: 0; font-size: 12.5px; }
+.cc-work-agents { flex: 0 0 240px; min-width: 0; overflow-y: auto; box-sizing: border-box; padding: 6px; border: 1px solid var(--voice-border-l1); border-radius: 12px; font-size: 12.5px; }
+.cc-work-agents ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.cc-work-agents button { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; width: 100%; min-width: 0; box-sizing: border-box; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--voice-label-secondary); font: inherit; text-align: left; cursor: pointer; }
+.cc-work-agents button:hover { background: var(--voice-bg-layer-2); }
+.cc-work-agents button[aria-current] { border-color: var(--voice-brand-primary); background: var(--voice-button-ghost-active-fill); }
+.cc-work-agents button:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: -2px; }
+.cc-work-agents .cc-term-chip { flex: 0 0 auto; padding: 0 6px; font-size: 10px; line-height: 16px; }
+.cc-work-agents .cc-term-chip[data-agent='running'] { color: var(--voice-state-success-primary); border-color: var(--voice-state-success-primary); }
+.cc-work-agents .cc-term-chip[data-agent='failed'] { color: var(--voice-state-error-primary); border-color: var(--voice-state-error-primary); }
+.cc-work-agents .cc-term-chip[data-agent='stopped'] { color: var(--voice-state-warning-primary); border-color: var(--voice-state-warning-primary); }
+.cc-work-agent, .cc-work-agent-kind { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-work-agent { flex: 1 1 0; color: var(--voice-label-primary); }
+.cc-work-agent-kind { flex: 0 0 100%; font-size: 11.5px; }
+.cc-work-agent-kind:empty { display: none; }
+.cc-work-agents-more { padding: 4px 8px; font-size: 11.5px; font-style: italic; color: var(--voice-label-secondary); }
+@container (max-width: 700px) {
+  .cc-work-body { flex-direction: column; }
+  .cc-work-agents { flex: 0 1 auto; max-height: min(40%, 132px); }
+  .cc-work-agents button { flex-wrap: nowrap; padding-block: 3px; }
+  .cc-work-agent-kind { flex: 0 1 auto; max-width: 45%; }
+}
+.cc-work-out { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; border: 1px solid var(--voice-border-l1); border-radius: 12px; }
+.cc-work-list { height: 100%; overflow-y: auto; box-sizing: border-box; padding: 12px 16px; font-size: var(--cc-work-size); line-height: 1.55; color: var(--voice-label-primary); }
+.cc-work-list:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: -2px; }
+.cc-work-row + .cc-work-empty { font-size: 12px; }
+.cc-work-empty, .cc-work-gap { color: var(--voice-label-secondary); font-style: italic; }
+.cc-work-gap { margin-bottom: 10px; font-size: 12px; }
+.cc-work-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 12px; min-width: 0; }
+.cc-work-row[data-kind='task'], .cc-work-row[data-kind='text'] { max-width: 90ch; }
+.cc-work-text, .cc-work-detail, .cc-work-question { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cc-work-detail { max-height: 200px; overflow-y: auto; font-family: var(--cc-work-mono); color: var(--voice-label-secondary); }
+.cc-work-question { color: var(--voice-label-secondary); }
+.cc-work-tag { font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--voice-brand-primary); }
+.cc-work-row[data-kind='task'] { padding: 8px 12px; border: 1px solid var(--voice-brand-primary); border-radius: 8px; }
+.cc-work-row[data-kind='tool'] .cc-work-text { font-weight: 600; }
+.cc-work-row[data-kind='output'] .cc-work-text, .cc-work-row[data-kind='error'] .cc-work-text { max-height: 260px; overflow-y: auto; padding-left: 12px; border-left: 2px solid var(--voice-border-l1); font-family: var(--cc-work-mono); line-height: 1.4; color: var(--voice-label-secondary); }
+.cc-work-row[data-kind='error'] .cc-work-text { border-left-color: var(--voice-state-error-primary); color: var(--voice-state-error-primary); }
+.cc-work-row[data-kind='done'] { padding-bottom: 10px; border-bottom: 1px solid var(--voice-border-l1); color: var(--voice-label-secondary); }
+/* What Claude wrote, as markdown (markdown.tsx), in this list's size. */
+.cc-md { min-width: 0; overflow-wrap: anywhere; }
+.cc-md :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6, .cc-md-code, .cc-md-table) { margin: 8px 0; }
+.cc-md > :first-child { margin-top: 0; }
+.cc-md > :last-child { margin-bottom: 0; }
+.cc-md :is(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: 600; line-height: 1.4; }
+.cc-md :is(h1, h2, h3) { margin: 14px 0 6px; font-weight: 700; }
+.cc-md h1 { font-size: 17px; }
+.cc-md h2 { font-size: 15px; }
+.cc-md h3 { font-size: 14px; }
+.cc-md :is(ul, ol) { padding-left: 24px; }
+.cc-md li:not(:first-child) { margin-top: 3px; }
+.cc-md li > :is(ul, ol) { margin-block: 3px; }
+.cc-md li > :is(p, .cc-md-code):first-child { margin-top: 0; }
+.cc-md blockquote { padding-left: 12px; border-left: 2px solid var(--voice-border-l2); color: var(--voice-label-secondary); }
+.cc-md hr { margin: 12px 0; border: 0; border-top: 1px solid var(--voice-border-l2); }
+.cc-md a { color: var(--voice-brand-primary); }
+.cc-md code { font-family: var(--cc-work-mono); }
+.cc-md :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: rgb(255 255 255 / .10); font-size: 12.5px; }
+.cc-md-code { overflow: hidden; border-radius: 8px; background: rgb(255 255 255 / .04); }
+.cc-md-code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; padding: 0 6px 0 12px; background: rgb(255 255 255 / .05); color: var(--voice-label-secondary); font-size: 12px; }
+.cc-md-code-head button { padding: 2px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.cc-md-code-head button:hover { background: rgb(255 255 255 / .08); color: var(--voice-label-primary); }
+.cc-md-code-head button:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: -2px; }
+.cc-md pre { margin: 0; padding: 10px 12px; overflow-x: auto; line-height: 1.45; overflow-wrap: normal; }
+.cc-md-table { overflow-x: auto; }
+.cc-md table { border-collapse: collapse; line-height: 1.5; }
+.cc-md :is(th, td) { padding: 5px 12px 5px 0; border-bottom: 1px solid var(--voice-border-l2); text-align: left; vertical-align: top; }
+.cc-md th { font-weight: 600; }
+/* The message box. It grows with what is typed up to eight lines and scrolls
+   from there; a browser without `field-sizing` keeps the two lines of its `rows`. */
+.cc-work-type { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; min-width: 0; font-size: 12.5px; }
+.cc-work-hints { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cc-work-hints:not(:has(.cc-work-hint)) { display: contents; }
+/* Said by the box itself, and here for a screen reader. */
+.cc-work-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cc-work-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--voice-label-secondary); }
+.cc-work-hint.cc-work-held { color: var(--voice-state-warning-primary); }
+.cc-work-problem { overflow-wrap: anywhere; color: var(--voice-state-error-primary); }
+.cc-work-line { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.cc-work-box { flex: 1 1 auto; min-width: 0; box-sizing: border-box; field-sizing: content; min-height: calc(2lh + 18px); max-height: calc(8lh + 18px); resize: none; padding: 8px 10px; border: 1px solid var(--voice-border-l1); border-radius: 8px; background: transparent; color: var(--voice-label-primary); font: inherit; font-size: var(--cc-work-size); line-height: 1.5; }
+.cc-work-box::placeholder { color: var(--voice-label-tertiary); }
+.cc-work-box:focus { outline: none; border-color: var(--voice-brand-primary); }
+.cc-work-box:disabled { opacity: .45; cursor: default; }
+.cc-work-line-btns { display: inline-flex; gap: 8px; flex: 0 0 auto; }
+.cc-work-line-btns .cc-action { padding: 5px 12px; border-color: var(--voice-border-l2); font: inherit; }
+.cc-work-line-btns .cc-action:disabled { opacity: .45; cursor: default; }
+/* The same pane on the worker's own screen (VoiceTerminal.tsx). The card is the one
+   frame, in the page's accent and lit while the screen has the keyboard; the
+   screen runs to its edges, and the bar and the message box are strips of it.
+   Nothing under or over the screen changes its height, because the program in it is
+   drawn again for every row it gains or loses: an agent's steps are laid over its
+   right side, and the strip with the box over its end. `--foot` is that strip at
+   its smallest, one line of text, which the screen stops short of; a longer message
+   makes it higher, and so does a line that has to be read. */
+.cc-work[data-terminal] { border-color: rgb(var(--voice-accent-rgb) / .45); box-shadow: 0 0 18px rgb(var(--voice-accent-rgb) / .10); transition: border-color .12s ease-in-out; }
+.cc-work[data-terminal]:has(.cc-term-screen :focus) { border-color: var(--voice-brand-primary); }
+/* Without a screen the card is laid out in the same way, around the log. */
+.cc-work:not([data-terminal]) > .cc-work-body { padding: 0 10px; }
+.cc-work:not([data-terminal]) > .cc-work-type { padding: 10px; }
+/* The bar of Claude Code: one line, always as high. */
+.cc-term-bar { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; box-sizing: border-box; min-width: 0; height: 46px; padding: 0 8px 0 14px; }
+.cc-term-shell { flex: 0 0 auto; color: var(--voice-label-primary); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cc-term-btns { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; flex: 0 0 auto; min-width: 0; max-width: 100%; }
+.cc-work .cc-kill { padding: 5px 12px; font: inherit; font-size: 13px; white-space: nowrap; }
+.cc-work[data-terminal] { --foot: calc(1.5 * var(--cc-work-size) + 37px); }
+.cc-work[data-terminal] > .cc-work-body { position: relative; flex-direction: column; gap: 0; margin-bottom: var(--foot); overflow: hidden; }
+.cc-work[data-terminal] > .cc-work-type { position: absolute; inset: auto 0 0; z-index: 4; box-sizing: border-box; min-height: var(--foot); padding: 9px; border-top: 1px solid var(--voice-border-l2); background: var(--voice-bg-base); line-height: 18px; }
+.cc-work[data-terminal] .cc-work-line-btns { margin-bottom: 2px; }
+.cc-work[data-terminal] .cc-work-box { min-height: calc(1lh + 18px); border-color: var(--voice-border-l2); }
+.cc-work[data-terminal] .cc-work-box::placeholder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-work[data-terminal] .cc-work-box:focus { border-color: var(--voice-label-tertiary); }
+.cc-work-over { position: absolute; inset: 8px 8px auto; z-index: 4; }
+.cc-work-over .cc-note { background: var(--voice-bg-base); }
+/* The peek at one agent. What is left of the screen beside it is dimmed, and a press there closes it. */
+.cc-work-scrim { position: absolute; inset: 0; z-index: 3; background: rgb(0 0 0 / .3); cursor: pointer; }
+.cc-work-peek { position: absolute; inset: 0 0 0 auto; z-index: 3; display: flex; flex-direction: column; gap: 8px; width: min(560px, 64%); min-height: 0; box-sizing: border-box; padding: 8px 10px 10px; border-left: 1px solid var(--voice-border-l1); background: var(--voice-bg-base); box-shadow: -8px 0 24px rgb(0 0 0 / .45); animation: cc-work-peek .14s ease-out; }
+@keyframes cc-work-peek { from { opacity: 0; transform: translateX(16px); } }
+.cc-work-peek-head { display: flex; align-items: flex-start; gap: 8px; flex: 0 0 auto; min-width: 0; }
+.cc-work-peek .cc-work-agents { flex: 1 1 0; max-height: 116px; padding: 0; border: 0; border-radius: 0; }
+.cc-work-peek .cc-work-agents button { flex-wrap: nowrap; padding-block: 3px; }
+.cc-work-peek .cc-work-agent-kind { flex: 0 1 auto; max-width: 40%; }
+@container (max-width: 700px) {
+  .cc-work-peek { width: calc(100% - 32px); }
+}
+.cc-term-pick { border: 1px solid var(--voice-border-l1); background: transparent; color: var(--voice-label-secondary); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 12px; cursor: pointer; min-width: 0; max-width: 100%; }
+.cc-term-pick:hover { background: var(--voice-bg-layer-2); color: var(--voice-label-primary); }
+.cc-term-pick option { background: var(--voice-bg-base); color: var(--voice-label-primary); }
+.cc-term-pick option:hover { background: var(--voice-bg-layer-2); }
+.cc-term-pick option:checked { background: var(--voice-brand-primary); color: var(--voice-label-primary-foreground); }
+/* The emulator owns its own viewport, scrollbar and wrapping, so its container
+   is a plain block box with a definite size and no scroll-box rules of its own:
+   a second sizing system layered on top of xterm's is how a terminal ends up
+   drawing off its own left edge. */
+.cc-term-out { flex: 1 1 auto; position: relative; min-height: 0; min-width: 0; overflow: hidden; padding: 6px 0 0 10px; background: #1e1e1e; }
+.cc-term-out .xterm { width: 100%; height: 100%; }
+/* xterm's own sheet paints this black, which shows as a bar under the last row
+   wherever the box is not a whole number of rows high. */
+.cc-term-out .xterm .xterm-viewport { background-color: transparent; }
+/* The box the emulator is opened into. It is a child of `.cc-term-out` rather
+   than being it, because the jump pill has to sit over the emulator and xterm
+   owns every node inside the element it was handed. */
+.cc-term-screen { width: 100%; height: 100%; }
+/* A swipe up or down in it is `terminal-touch.ts`'s from its first pixel: once the
+   browser has begun to move the page with it, the script can no longer have it. */
+@media (pointer: coarse) {
+  .cc-term-screen, .cc-term-screen * { touch-action: pan-x pinch-zoom; }
+  .cc-term-out { overscroll-behavior: contain; }
+}
+.cc-term-jump { position: absolute; right: 16px; bottom: 12px; z-index: 2; border: 1px solid var(--voice-brand-primary); border-radius: 999px; padding: 4px 12px; background: var(--voice-bg-base); color: var(--voice-brand-primary); cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; }
+.cc-term-jump:hover { background: var(--voice-bg-layer-2); }
+/* The title row (VoicePage.tsx): the views the page has while voice is on, or what starts voice. */
+.cc-tabs { display: flex; flex: 0 1 auto; gap: 6px; min-width: 0; margin-left: 6px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.cc-tab { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 56px; height: 34px; box-sizing: border-box; padding: 0 15px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--voice-label-secondary); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.cc-tab:hover { background: var(--voice-interactive-bg-hover); }
+.cc-tab[aria-selected='true'] { border-color: var(--voice-border-l2); background: var(--voice-button-tool-bar-hover); color: var(--voice-label-primary); }
+.cc-tab:focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 1px; }
+.cc-tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-tab-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--voice-label-tertiary); }
+.cc-tab-dot[data-standing='busy'] { background: var(--voice-state-success-primary); }
+.cc-tab-dot[data-standing='waits'] { background: var(--voice-state-warning-primary); }
+.cc-tab-dot[data-standing='failed'] { background: var(--voice-state-error-primary); }
+.cc-tab small { font-size: 12px; }
+.cc-tab small[data-standing='busy'] { color: var(--voice-state-success-primary); }
+.cc-tab small[data-standing='waits'] { color: var(--voice-state-warning-primary); font-weight: 600; }
+.cc-tab small[data-standing='failed'] { color: var(--voice-state-error-primary); }
+.cc-head-end { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; margin-left: auto; }
+.cc-head-icon { border-color: transparent; padding: 5px 8px; }
+.cc-head-icon svg { display: block; }
+
+/* The page under it: while voice is on the view that is on show (VoiceDesk.tsx), and otherwise what the last session logged. */
+.cc-stage { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
+.cc-stage[data-desk] { gap: 10px; padding: 12px 14px 14px; }
+.cc-stage .cc-action:disabled { opacity: .45; cursor: default; }
+/* Claude Code's place. Its height is definite, which the terminal in it needs. */
+.cc-main { display: flex; flex: 1 1 0; min-width: 0; min-height: 0; }
+.cc-stage:not([data-desk]) > .cc-main { margin: 12px 14px 14px; }
+.cc-empty { margin: auto; padding: 0 12px; text-align: center; color: var(--voice-label-secondary); font-size: 14px; }
+.cc-term-close { border: 0; background: transparent; color: var(--voice-label-secondary); padding: 4px 8px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 12px; line-height: 1; }
+.cc-term-close:hover { background: var(--voice-bg-layer-2); color: var(--voice-label-primary); }
+.cc-term-close:disabled { opacity: .45; cursor: default; }
+
+/* Under the screen on a phone: the keys that its keyboard does not have (TerminalKeys.tsx). */
+.cc-term-keys { display: flex; flex: 0 0 auto; gap: 4px; padding: 4px; border-top: 1px solid var(--voice-border-l2); background: var(--voice-bg-layer-1); }
+.cc-term-keys > button { flex: 1 1 0; min-width: 0; height: 44px; padding: 0; border: 1px solid var(--voice-border-l2); border-radius: 8px; background: var(--voice-button-tool-bar-fill); color: var(--voice-label-primary); font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+.cc-term-keys > button:active { background: var(--voice-brand-primary); color: var(--voice-label-primary-foreground); }
+
+/* What moves by itself stands still for a reader who asked for that. */
+@media (prefers-reduced-motion: reduce) {
+  .cc-live-dot[data-state] { animation: none; transition: none; }
+  .cc-work .cc-work-peek { animation: none; }
+}

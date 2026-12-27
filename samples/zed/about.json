@@ -1,0 +1,21 @@
+{
+  "place": 8,
+  "name": "Zed",
+  "voice": "am_puck",
+  "effect": "",
+  "colour": "#f4e6a6",
+  "line": "A night courier, always one corner ahead. Fast, bright and full of cheek.",
+  "film": {
+    "file": "avatar-zed.zip",
+    "bytes": 26108698,
+    "sha256": "0d58ce02b121f7a2b9b53f2a78923c250fd6d9d070f85376e8c3119ec8dc281f",
+    "frames": 132,
+    "unpacked": 510300040
+  },
+  "hd": {
+    "file": "avatar-zed-hd.zip",
+    "bytes": 23587448,
+    "sha256": "9a1168000297e46b7d98391221509b781e1d492b4e8192bf3de2c1f553a55128",
+    "unpacked": 434631777
+  }
+}

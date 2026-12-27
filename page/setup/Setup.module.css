@@ -1,0 +1,201 @@
+/* The setup (SetupPage.tsx): one column over the backdrop of the page, with a rail at its left that has the number of each step
+   or the sign for how it stands. The colours are those of voice-page.css, which the page has in any case.
+
+   Only one button at a time is filled with the accent, the one for what comes next. */
+
+.page { display: block; overflow-y: auto; font-size: 15px; line-height: 1.55; }
+.page:focus { outline: none; }
+.page::before { content: none; }
+.column { box-sizing: border-box; max-width: 760px; margin: 0 auto; padding: 72px 24px 56px; }
+
+.page :is(p, ul, ol, dl, dd, h1, h2, fieldset) { margin: 0; padding: 0; }
+.page :is(ul, ol) { list-style: none; }
+.page a { color: var(--voice-label-primary); text-decoration-color: var(--voice-label-tertiary); text-underline-offset: 3px; }
+.page a:hover { text-decoration-color: currentcolor; }
+.page code { font: 13px/1.5 ui-monospace, 'Cascadia Code', Consolas, monospace; overflow-wrap: anywhere; }
+.page :is(a, input, h2, summary):focus-visible { border-radius: 4px; outline: 2px solid var(--voice-brand-primary); outline-offset: 3px; }
+
+.top { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0 0 44px 60px; }
+.top h1 { font-size: 34px; font-weight: 600; line-height: 1.15; letter-spacing: -.015em; }
+.top > p { max-width: 56ch; color: var(--voice-label-secondary); font-size: 16.5px; }
+.top > button { margin-bottom: 16px; }
+
+/* What is the matter with the app itself, in view wherever the page is scrolled to. */
+.trouble { position: sticky; top: 12px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 32px; padding: 12px 16px; border: 1px solid var(--voice-state-error-primary); border-radius: 12px; background: var(--voice-bg-base); box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
+.trouble:empty { display: none; }
+.trouble > span { flex: 1 1 260px; }
+
+/* A step: the mark in the rail, the heading, and under it what is in it. */
+.step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 24px; padding-bottom: 52px; }
+.step::before { content: ''; position: absolute; top: 44px; bottom: 8px; left: 17.5px; width: 1px; background: var(--voice-border-l2); }
+.step:last-of-type::before { content: none; }
+.mark { display: grid; place-items: center; box-sizing: border-box; width: 36px; height: 36px; border: 1px solid var(--voice-border-l3); border-radius: 50%; background: var(--voice-bg-base); color: var(--voice-label-primary); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.step[data-standing='done'] > .mark { border-color: rgb(var(--voice-accent-rgb) / .5); background: var(--voice-button-ghost-active-fill); color: var(--voice-brand-primary); }
+.step[data-standing='impossible'] > .mark { border-color: var(--voice-state-error-primary); color: var(--voice-state-error-primary); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; min-height: 36px; }
+.head h2 { font-size: 21px; font-weight: 600; line-height: 36px; letter-spacing: -.005em; }
+.standing { flex: 0 0 auto; color: var(--voice-label-secondary); font-size: 13.5px; }
+.step[data-standing='done'] .standing { color: var(--voice-brand-primary); }
+.step[data-standing='impossible'] .standing { color: var(--voice-state-error-primary); }
+.body { grid-column: 2; display: flex; flex-direction: column; gap: 14px; min-width: 0; padding-top: 6px; }
+
+.sign { display: block; flex: 0 0 auto; }
+.quiet { color: var(--voice-label-secondary); font-size: 13.5px; }
+/* How long something takes that shows nothing new for a while, and why. */
+.page :is(p, div).wait { padding-left: 12px; border-left: 2px solid var(--voice-brand-primary); color: var(--voice-brand-primary); font-size: 14px; text-wrap: pretty; }
+.page .wait > p + p { margin-top: 6px; }
+/* The place for it is always there, and takes none while it is empty. */
+.problem { color: var(--voice-state-error-primary); font-size: 14px; }
+.body > .problem:empty { display: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.button, .main, .plain { box-sizing: border-box; border: 1px solid var(--voice-border-l3); border-radius: 9px; font: inherit; font-size: 14.5px; cursor: pointer; }
+.button, .main { min-height: 40px; padding: 7px 18px; background: var(--voice-button-tool-bar-fill); color: var(--voice-label-primary); }
+.button:hover:enabled:not([aria-disabled='true']) { background: var(--voice-button-tool-bar-hover); }
+.main { border-color: transparent; background: var(--voice-button-primary-fill); color: var(--voice-label-primary-foreground); font-weight: 600; }
+.main:hover:enabled { background: var(--voice-button-primary-hover); }
+.plain { padding: 0 2px; border: 0; background: transparent; color: var(--voice-label-primary); font-size: inherit; text-decoration: underline; text-decoration-color: var(--voice-label-tertiary); text-underline-offset: 3px; }
+:is(.button, .main, .plain):focus-visible { outline: 2px solid var(--voice-brand-primary); outline-offset: 3px; }
+:is(.button, .main):is(:disabled, [aria-disabled='true']) { border-color: var(--voice-border-l2); background: transparent; color: var(--voice-label-tertiary); cursor: default; }
+:is(.button, .main, .plain)[data-busy='true'] { opacity: .75; cursor: progress; }
+/* The same ring as `../Busy.module.css` has, in a button that was pressed and has no answer yet. */
+:is(.button, .main)[data-busy='true']::before { content: ''; display: inline-block; box-sizing: border-box; width: .85em; height: .85em; margin-right: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -.08em; animation: turn .9s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.actions > p { flex: 1 1 280px; color: var(--voice-label-secondary); font-size: 13.5px; }
+
+/* Step 1. */
+.checks { display: flex; flex-direction: column; gap: 10px; }
+.checks:empty { display: none; }
+.checks > li { display: flex; gap: 10px; }
+.checks > li > .sign { margin-top: 4px; color: var(--voice-label-secondary); }
+.checks > li[data-state='warn'] > .sign { color: var(--voice-state-warning-primary); }
+.checks > li[data-state='no'] > .sign { color: var(--voice-state-error-primary); }
+.checks strong { margin-right: 6px; font-weight: 600; }
+
+/* Said before all steps where there can be no face. */
+.voiceOnly { display: flex; flex-direction: column; gap: 8px; margin-bottom: 36px; padding: 16px 18px; border: 1px solid var(--voice-state-warning-primary); border-radius: 14px; background: rgb(255 255 255 / .025); }
+.voiceOnly h2 { font-size: 17px; font-weight: 600; }
+
+/* Step 2. */
+.parts { border: 1px solid var(--voice-border-l2); border-radius: 14px; background: rgb(255 255 255 / .025); }
+.part { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; }
+.part + .part { border-top: 1px solid var(--voice-border-l1); }
+.partHead { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.partHead strong { font-size: 16px; font-weight: 600; }
+.partState { flex: 0 0 auto; color: var(--voice-label-secondary); font-size: 13.5px; }
+.there { display: inline-flex; align-items: center; gap: 5px; color: var(--voice-brand-primary); }
+.failed { color: var(--voice-state-error-primary); }
+.tick { display: flex; align-items: baseline; gap: 10px; cursor: pointer; }
+.tick:has(:disabled) { cursor: default; }
+.page input:is([type='checkbox'], [type='radio']) { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--voice-brand-primary); cursor: inherit; }
+.tick input { position: relative; top: 2px; }
+/* The words stay as light as the rest of the small print, which can be read; the name says with them that it is out. */
+.part[data-state='impossible'], .part[data-state='later'] { color: var(--voice-label-tertiary); }
+.part[data-state='impossible'] strong, .part[data-state='later'] strong { font-weight: 500; }
+.part[data-state='impossible'] .why, .part[data-state='later'] .why { color: var(--voice-label-secondary); }
+.coming { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 0; color: var(--voice-label-secondary); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.coming progress { flex: 1 1 240px; }
+:is(.coming, .how) progress::-webkit-progress-bar { background: var(--voice-border-l2); }
+:is(.coming, .how) progress::-webkit-progress-value { background: var(--voice-brand-primary); transition: width .9s linear; }
+:is(.coming, .how) progress::-moz-progress-bar { background: var(--voice-brand-primary); }
+/* The steps of a part that has several: down, and on a wide page on in a second column. */
+.steps { columns: 2 200px; column-gap: 24px; padding: 2px 0 4px; color: var(--voice-label-secondary); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.steps > li { display: flex; gap: 8px; padding: 2px 0; break-inside: avoid; }
+.steps > li > .sign { margin-top: 2px; color: var(--voice-brand-primary); }
+.steps > li[data-standing='now'] { color: var(--voice-label-primary); font-weight: 600; }
+.steps > li[data-standing='later'] { color: var(--voice-label-tertiary); }
+/* The ring takes as much room as the dot. */
+.turning { flex: 0 0 auto; width: 16px; color: var(--voice-brand-primary); font-size: 14px; }
+.dot { flex: 0 0 auto; box-sizing: border-box; width: 8px; height: 8px; margin: 6px 4px 0; border: 1px solid var(--voice-label-tertiary); border-radius: 50%; }
+.steps > li[data-standing='now'] > .dot { border-color: var(--voice-brand-primary); background: var(--voice-brand-primary); }
+/* The choice between the two models for listening: a card for each, beside one another where there is room. */
+.either { display: flex; flex-direction: column; gap: 8px; min-width: 0; border: 0; }
+.either > legend { margin-bottom: 8px; padding: 0; font-size: 16px; font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+.cards > .part { padding: 14px 16px; border: 1px solid var(--voice-border-l3); border-radius: 12px; }
+.cards > .part:has(input:checked) { border-color: var(--voice-brand-primary); background: var(--voice-button-ghost-active-fill); }
+.best { padding: 1px 8px; border: 1px solid var(--voice-brand-primary); border-radius: 9px; color: var(--voice-brand-primary); font-size: 12.5px; }
+.points { font-size: 14px; }
+.points > li { display: grid; grid-template-columns: 14px 1fr; gap: 6px; padding: 1px 0; }
+.points > li > :first-child { font-size: 16px; font-weight: 800; text-align: center; }
+.points > li[data-is='Pro'] > :first-child { color: var(--voice-brand-primary); }
+.points > li[data-is='Con'] > :first-child { color: var(--voice-state-warning-primary); }
+/* The question before the face is removed. */
+.ask { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; padding: 14px 16px; border: 1px solid var(--voice-border-l3); border-radius: 12px; }
+/* The avatars that come with the app: cards beside one another, the whole of which is the checkbox. */
+.avatars { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.avatars h3 { margin: 0; scroll-margin-top: 24px; font-size: 17px; font-weight: 600; }
+.avatars h3:focus { outline: none; }
+.avatars h3:focus-visible { border-radius: 4px; outline: 2px solid var(--voice-brand-primary); outline-offset: 3px; }
+.avatars > p { max-width: 62ch; }
+.avatars > ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 10px; margin-top: 6px; }
+.avatar { position: relative; display: flex; box-sizing: border-box; gap: 12px; height: 100%; padding: 10px; border: 1px solid var(--voice-border-l2); border-radius: 14px; background: rgb(255 255 255 / .025); }
+.avatar img { flex: 0 0 auto; width: 96px; height: 96px; border-radius: 8px; object-fit: cover; }
+.avatar > input { position: absolute; top: 16px; left: 16px; z-index: 1; }
+.page .avatar > input { width: 20px; height: 20px; }
+label.avatar { cursor: pointer; }
+label.avatar:hover { border-color: var(--voice-border-l3); }
+label.avatar:has(:disabled) { cursor: default; }
+label.avatar:has(:focus-visible) { outline: 2px solid var(--voice-brand-primary); outline-offset: 2px; }
+.page label.avatar > input:focus-visible { outline: none; }
+.avatars li[data-on] > .avatar { border-color: var(--voice-brand-primary); background: var(--voice-button-ghost-active-fill); }
+.avatars[data-off] img { opacity: .55; }
+.who { display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px; min-width: 0; font-size: 13.5px; line-height: 1.45; }
+.who strong { font-size: 15.5px; font-weight: 600; }
+.how { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: auto; padding-top: 4px; color: var(--voice-label-secondary); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.how .there { color: var(--voice-brand-primary); }
+.how .failed { color: var(--voice-state-error-primary); }
+.page :is(.coming, .how) progress { height: 6px; border: 0; border-radius: 3px; background: var(--voice-border-l2); appearance: none; overflow: hidden; }
+.how progress { width: 100%; }
+
+/* Step 3. */
+.facts { display: flex; flex-wrap: wrap; gap: 14px 40px; }
+.facts dt { color: var(--voice-label-secondary); font-size: 13px; }
+.facts dd { font-variant-numeric: tabular-nums; }
+.page .todo { display: flex; flex-direction: column; gap: 4px; padding-left: 22px; list-style: decimal; }
+.todo > li::marker { color: var(--voice-label-secondary); }
+
+/* Step 4. The question for the folder (VoiceFolder.tsx) stands in the step without a card of its own. */
+.folder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.folder > span { display: flex; flex: 1 1 260px; flex-direction: column; gap: 2px; min-width: 0; }
+.folder strong { font-size: 16px; font-weight: 600; }
+.folder code { color: var(--voice-label-secondary); }
+.body > form { max-width: none; padding: 0; border: 0; background: none; }
+.body > form label { font-size: 16px; }
+.body > form p { font-size: 13.5px; }
+.body > form button { min-height: 40px; border-color: var(--voice-border-l3); background: var(--voice-button-tool-bar-fill); font-size: 14.5px; }
+.body > form button:disabled { color: var(--voice-label-tertiary); cursor: default; }
+.choice { display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; border: 0; }
+.body > .choice { margin-top: 14px; }
+.choice > legend { margin-bottom: 12px; padding: 0; font-size: 16px; font-weight: 600; }
+.option { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.page .option > input { margin-top: 4px; }
+.option > span { display: flex; flex-direction: column; min-width: 0; }
+.option strong { font-weight: 500; }
+.option > span > span { color: var(--voice-label-secondary); font-size: 13.5px; }
+.option[data-out] { cursor: default; }
+.option[data-out] strong { color: var(--voice-label-secondary); }
+
+.foot { padding-left: 60px; color: var(--voice-label-tertiary); font-size: 13px; }
+.foot code { font-size: 12px; }
+.foot p { margin: 0 0 6px; }
+
+/* A narrow window, and a wide one that is enlarged: the rail goes, and the marks stand beside the headings. */
+@media (max-width: 560px) {
+  .column { padding: 32px 16px 40px; }
+  .top { padding: 0 0 32px; }
+  .top h1 { font-size: 28px; }
+  .top > p { font-size: 15.5px; }
+  .step { grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; padding-bottom: 40px; }
+  .step::before { content: none; }
+  .mark { width: 28px; height: 28px; margin-top: 4px; font-size: 14px; }
+  .body { grid-column: 1 / -1; padding-top: 10px; }
+  .part { padding: 14px; }
+  .foot { padding-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.coming, .how) progress::-webkit-progress-value { transition: none; }
+  :is(.button, .main)[data-busy='true']::before { animation: none; }
+}

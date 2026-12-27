@@ -1,0 +1,89 @@
+/* The name of the face (VoiceFaceName.tsx), like the title of a game: Cinzel, from light to dark in the
+   colour of the face, with a soft glow and a fine rule at each side. `--size` is the largest it is
+   written, `--beside` what the rules and the gaps need at least, `--ems` how wide the name is. */
+.row {
+  --size: 25px;
+  --beside: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 46px;
+  padding: 0 14px;
+  container-type: inline-size;
+}
+
+.row::before,
+.row::after {
+  content: '';
+  flex: 1 1 0;
+  min-width: 14px;
+  max-width: 110px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--name));
+  opacity: .75;
+}
+
+.row::after { transform: scaleX(-1); }
+
+/* The font has room over its capitals for an accent, and the gradient is drawn no further than the line is high.
+   Its dark end still has a contrast of 4.5 on the page's background. */
+.name {
+  flex: 0 0 auto;
+  padding: 0 .1em;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--name) 35%, white), var(--name) 55%, color-mix(in srgb, var(--name) 92%, black));
+  background-clip: text;
+  font-family: 'cc-cinzel', Georgia, 'Times New Roman', serif;
+  font-size: min(var(--size), (100cqw - var(--beside)) / var(--ems));
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .8)) drop-shadow(0 0 14px color-mix(in srgb, var(--name) 50%, transparent));
+}
+
+/* Two or three names in one line, each over its own part of the box. The one who talks has the name as it is
+   written for a single face; the others are written plainly and without the rules, so that it is not
+   the colour alone that tells them apart. */
+.names { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; height: 46px; }
+.names > .row { --size: 21px; --beside: 2px; gap: 0; height: 100%; padding: 0 9px; }
+.names > .row::before,
+.names > .row::after { min-width: 0; background: linear-gradient(90deg, transparent, var(--name) calc(100% - 8px), transparent calc(100% - 8px)); transition: opacity 160ms ease-out; }
+/* A long name has all of its part, and the rules what it leaves: the gap to the name is in them. */
+.names > .row > .name { flex: 0 1 auto; min-width: 0; overflow: hidden; font-size: max(10.5px, min(var(--size), (100cqw - var(--beside)) / var(--ems))); text-overflow: ellipsis; transition: -webkit-text-fill-color 160ms ease-out, filter 160ms ease-out; }
+.names > .row[data-quiet]::before,
+.names > .row[data-quiet]::after { opacity: 0; }
+.names > .row[data-quiet] > .name {
+  -webkit-text-fill-color: color-mix(in srgb, var(--name) 40%, var(--voice-label-secondary));
+  filter: none;
+}
+
+/* In full screen the name changes with the face that fills it. */
+.row[data-fresh] > .name { animation: named 240ms ease-out 180ms backwards; }
+@keyframes named { from { opacity: 0; } }
+
+/* Whose words these are, before them. The rest of the gap is a space. */
+.by {
+  margin-right: .2em;
+  color: var(--name);
+  font-family: 'cc-cinzel', Georgia, 'Times New Roman', serif;
+  font-size: .82em;
+  font-weight: 700;
+  letter-spacing: .03em;
+  white-space: nowrap;
+}
+.by[data-on-picture] { color: color-mix(in srgb, var(--name) 60%, white); }
+
+@media (prefers-reduced-motion: reduce) {
+  .names > .row::before,
+  .names > .row::after,
+  .names > .row > .name { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .name,
+  .names > .row[data-quiet] > .name { background: none; -webkit-text-fill-color: currentcolor; filter: none; }
+}

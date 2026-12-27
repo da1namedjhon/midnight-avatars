@@ -1,0 +1,307 @@
+/* What the full screen view of the talking face has around the face (VoiceFaceFull.tsx).
+   The view itself, and the face in it, are in VoiceFace.module.css. */
+
+.top {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+  min-height: 32px;
+  font-size: 15px;
+}
+
+/* The name of the face is in the middle (.title in VoiceFace.module.css), and nothing gets into it. */
+.top[data-named] { min-height: 54px; }
+.top[data-named] > * { max-width: 32%; }
+
+.now {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+}
+
+.now > :global(.cc-live-now) { flex: 0 0 auto; }
+
+.chat {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--voice-state-warning-primary);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nothing to act on, so it is no louder than it has to be. */
+.soft {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--voice-label-secondary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.worker {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.worker > :global(.cc-term-chip) { background: var(--voice-bg-base); }
+
+/* In the room beside the face, or over its lower part where that is less than a request
+   needs. It is laid out against `.sight`, which is the container the units are of. */
+.aside {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: clamp(250px, 50cqw - 50cqh * var(--ratio, 1) - 12px, 400px);
+  overflow-y: auto;
+  font-size: 14px;
+}
+
+@container (max-aspect-ratio: 8 / 5) {
+  .aside { inset: auto 0 0; width: auto; max-height: 75%; }
+}
+
+.aside:empty { display: none; }
+
+.aside > * {
+  flex: 0 0 auto;
+  background: var(--voice-bg-base);
+}
+
+.aside > :global(.cc-note) { font-size: 13.5px; }
+
+/* The buttons under the text, which would have half of a width this small otherwise. */
+.aside > :global(.cc-live-ask) {
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+.aside :global(.cc-live-ask-text) { flex: 0 0 auto; }
+.aside :global(.cc-live-ask-detail) { max-height: max(63px, 35cqh); }
+
+/* The voice settings (VoiceConfig.tsx): on the other side of the face than the requests, or
+   over its lower part where there is no room beside it. Laid out against `.sight` as well, so
+   that the buttons stay in reach. A press beside the card goes through to what is there. */
+.settings {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: clamp(300px, 50cqw - 50cqh * var(--ratio, 1) - 12px, 400px);
+  pointer-events: none;
+}
+
+.settings > div:global(.cc-voice-config) {
+  inset: 0 0 auto;
+  width: auto;
+  max-height: 100%;
+  border: 1px solid var(--voice-border-l2);
+  border-radius: 12px;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+
+@container (max-aspect-ratio: 8 / 5) {
+  .settings { inset: 50% 0 0; width: auto; max-width: 480px; margin-inline: auto; }
+}
+
+/* With several faces a small one has the lower right corner, and the requests the room above it. */
+[data-several] > .aside { z-index: 3; bottom: calc(var(--h) * 0.28 + 14px); }
+[data-several] > .settings { z-index: 3; }
+
+@container (max-aspect-ratio: 8 / 5) {
+  /* There the small one goes up. A request keeps its buttons in view, over the small one if it must. */
+  [data-several] > .aside { bottom: 0; max-height: max(232px, (100cqh - var(--over, 0px) + var(--h)) / 2 - var(--h) * 0.3 - 20px); }
+  [data-several] > .aside :global(.cc-live-ask-detail) { max-height: max(42px, 18cqh); }
+}
+
+@media (max-height: 480px) {
+  [data-several] > .aside { bottom: 0; }
+}
+
+/* The captions, and in the same room the field for a message. */
+.words {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: calc(4lh + 8px);
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.captions {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.own,
+.spoken {
+  max-width: 920px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.spoken {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  color: var(--voice-label-primary);
+}
+
+/* The end of a sentence is the part being said, so that is the end kept. */
+.own {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-height: 2lh;
+  overflow: hidden;
+  color: var(--voice-brand-primary);
+}
+
+/* It leaves whole lines of the captions. On a phone, text under 16px has the browser
+   zoom in on the field. */
+.say {
+  display: flex;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 46px;
+  font-size: 16px;
+}
+
+.say > :global(.cc-live-say) { flex: 1 1 0; }
+
+.say textarea { line-height: 1.2; }
+
+.bar {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.worker > button { background-color: var(--voice-bg-base); }
+
+/* In front of a picture, so they are filled and have an edge. */
+.bar > button,
+.say button,
+.aside button:global(.cc-action) {
+  border-color: var(--voice-border-l2);
+  background-color: var(--voice-bg-layer-2);
+}
+
+/* But not the one whose dark words are read on its own fill. */
+.aside button:global(.cc-live-allow) {
+  border-color: var(--voice-button-primary-fill);
+  background-color: var(--voice-button-primary-fill);
+}
+
+.bar > button:global(.is-on) { border-color: currentcolor; }
+
+.bar > button:hover:enabled { background-color: color-mix(in srgb, var(--voice-bg-layer-2), white 8%); }
+
+.bar > button {
+  min-height: 42px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.bar > button:is(:global(.cc-live-shuffle), :global(.cc-voice-gear)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  padding: 0;
+}
+
+/* Over the captions: the bar keeps its height, and with it the face its size. */
+.bar > :global(.cc-live-shuffle-note) {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid currentcolor;
+  border-radius: 10px;
+  background: var(--voice-bg-base);
+  font-size: 14px;
+  transform: translateX(-50%);
+}
+
+/* The name is over the face itself here. */
+@media (max-width: 1100px) and (min-height: 481px) {
+  .top[data-named] { min-height: 32px; }
+  .top[data-named] > * { max-width: none; }
+}
+
+@media (max-height: 800px) {
+  .words { font-size: 16px; }
+}
+
+@media (max-width: 760px) {
+  .top { font-size: 14px; }
+
+  /* Under the state, where the face leaves room; beside it there is none. */
+  .chat { position: absolute; top: calc(100% + 2px); left: 0; }
+
+  .words { height: calc(6lh + 8px); font-size: 16px; }
+
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .bar > button { grid-column: span 2; padding: 6px 4px; font-size: 13px; }
+  .bar > button:is(:global(.cc-live-shuffle), :global(.cc-voice-gear)) { grid-column: span 1; width: auto; }
+
+  /* Over the captions as well, which leaves more of the face. */
+  .settings { bottom: calc(-6 * 22.4px - 18px); }
+}
+
+/* On a short phone the line of "Chat only" would run into the name. */
+@media (max-width: 760px) and (max-height: 740px) {
+  .top:has(.chat) { margin-bottom: 14px; }
+}
+
+@media (max-width: 350px) {
+  .chat { font-size: 13px; }
+}
+
+/* A phone on its side. It has no room for the field and captions as well, so the face
+   gives some up while the field is open. */
+@media (max-height: 480px) {
+  .top[data-named] { min-height: 34px; }
+  .top[data-named] .chat { position: absolute; top: calc(100% + 2px); left: 0; }
+  /* The line about all of them is longer than the room beside the face. */
+  .top[data-several] .chat { max-width: 32%; line-height: 1.3; white-space: normal; }
+  .words { height: calc(2lh + 4px); font-size: 15px; }
+  .words:has(> .say) { height: calc(2lh + 56px); }
+  .bar { display: flex; }
+  .settings { bottom: -56px; }
+  .bar > button { min-height: 34px; padding: 4px 10px; }
+  .bar > button:is(:global(.cc-live-shuffle), :global(.cc-voice-gear)) { width: 42px; }
+}

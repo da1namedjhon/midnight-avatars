@@ -1,0 +1,1 @@
+# Names and words that Whisper should know: one to a line, the most important first; lines that begin with # do not count.

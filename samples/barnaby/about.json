@@ -1,0 +1,21 @@
+{
+  "place": 9,
+  "name": "Barnaby",
+  "voice": "am_michael",
+  "effect": "embers",
+  "colour": "#22d8ea",
+  "line": "An old inventor, gruff at the door and kind inside. Thinks aloud in parts.",
+  "film": {
+    "file": "avatar-barnaby.zip",
+    "bytes": 41226633,
+    "sha256": "63d30096eab806d79879a69908ddcc1bf04c89683732e067cc9b2f8094378ae2",
+    "frames": 132,
+    "unpacked": 571523308
+  },
+  "hd": {
+    "file": "avatar-barnaby-hd.zip",
+    "bytes": 38330821,
+    "sha256": "897ed6bab650b6087feb912a8f0b73fb1c38c761c5d99aadec0d1a0786dd5693",
+    "unpacked": 514405231
+  }
+}
