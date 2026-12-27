@@ -17,10 +17,7 @@
   <a href="docs/">Docs</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/da1namedjhon/midnight-avatars/raw/main/docs/demo.mp4"><img src="docs/images/demo.jpg" width="100%" alt="The demo video: an avatar talks with the user while Claude Code builds a small game"></a>
-</p>
-<p align="center"><b><a href="https://github.com/da1namedjhon/midnight-avatars/raw/main/docs/demo.mp4">Watch the demo</a></b> (video with sound, 9 MB)</p>
+https://github.com/user-attachments/assets/4d7d53b6-eca3-46fd-ad0b-4365ab7059c7
 
 <p align="center"><sub>Faces and voices recorded live in the app, and the game built by Claude Code in about two minutes. Waits are cut, the code runs 5x as
 fast, the avatars' lines are scripted, and the person's voice is generated. <a href="NOTICE.md#used-in-the-demo-video">More on the video</a><br>
